@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-04T19:35:30+00:00",
+  "generated_utc": "2026-12-04T19:54:51+00:00",
   "kind": "manual",
   "coins": {
     "BTC": {
@@ -92,10 +92,10 @@
       },
       "liquidity": {
         "upper": {
-          "low": 49223.96893750001,
-          "high": 49346.264512500005,
-          "mid": 49285.11672500001,
-          "dist_pct": 0.7500000000000062,
+          "low": 48979.3777875,
+          "high": 49101.6733625,
+          "mid": 49040.525575,
+          "dist_pct": 0.24999999999999467,
           "strength": 1,
           "sources": [
             "sell wall"
@@ -117,26 +117,26 @@
         "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision"
       ],
       "live": {
-        "book_bid_usd_2pct": 54802962.9474,
-        "book_ask_usd_2pct": 35701351.605602,
-        "book_imbalance_2pct": 0.211057,
+        "book_bid_usd_2pct": 53688441.500151,
+        "book_ask_usd_2pct": 35124837.559398,
+        "book_imbalance_2pct": 0.209018,
         "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 8113002.280126,
-        "ask_wall_dist_pct": 0.625,
-        "ask_wall_usd": 10239439.554805,
-        "wall_ratio": 0.792329,
+        "bid_wall_usd": 7147571.868496,
+        "ask_wall_dist_pct": 0.125,
+        "ask_wall_usd": 8191366.435507,
+        "wall_ratio": 0.872574,
         "liq_long_dist_pct": -1.01344,
         "liq_short_dist_pct": 7.251058,
         "news_count": 41,
-        "news_sentiment": -0.14143,
+        "news_sentiment": -0.146646,
         "news_high_impact": 8,
-        "news_coin_specific": 21,
+        "news_coin_specific": 20,
         "event_in_window": 0,
         "hours_to_event": null,
         "funding_rate": 0.0001,
         "oi_usd": 2829011981.7154,
         "oi_change_24h": -0.035506,
-        "long_short_ratio": 3.66
+        "long_short_ratio": 3.65
       },
       "model_validated": false,
       "volume": {
@@ -924,23 +924,24 @@
       },
       "liquidity": {
         "upper": {
-          "low": 0.78071675,
-          "high": 0.7826612500000001,
-          "mid": 0.7816890000000001,
-          "dist_pct": 0.5000000000000115,
+          "low": 0.77877225,
+          "high": 0.78071675,
+          "mid": 0.7797445000000001,
+          "dist_pct": 0.24999999999999467,
           "strength": 1,
           "sources": [
             "sell wall"
           ]
         },
         "lower": {
-          "low": 0.77488325,
-          "high": 0.77682775,
-          "mid": 0.7758555,
-          "dist_pct": -0.2500000000000058,
-          "strength": 1,
+          "low": 0.7728449999999999,
+          "high": 0.77488325,
+          "mid": 0.7735556666666666,
+          "dist_pct": -0.5456844090169,
+          "strength": 2,
           "sources": [
-            "buy wall"
+            "buy wall",
+            "long liquidations"
           ]
         }
       },
@@ -949,27 +950,27 @@
         "High-impact news: Ripple CEO says firm \u2018moving faster\u2019 to make XRP \u2018quantum-safe\u2019 as crypto scrambles to upgrade security"
       ],
       "live": {
-        "book_bid_usd_2pct": 11743819.75253,
-        "book_ask_usd_2pct": 4200459.013526,
-        "book_imbalance_2pct": 0.473108,
-        "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 1958138.821582,
-        "ask_wall_dist_pct": 0.375,
-        "ask_wall_usd": 1701647.806493,
-        "wall_ratio": 1.150731,
+        "book_bid_usd_2pct": 9804974.750388,
+        "book_ask_usd_2pct": 4660488.701131,
+        "book_imbalance_2pct": 0.355639,
+        "bid_wall_dist_pct": -0.375,
+        "bid_wall_usd": 2457054.94781,
+        "ask_wall_dist_pct": 0.125,
+        "ask_wall_usd": 1485056.619352,
+        "wall_ratio": 1.654519,
         "liq_long_dist_pct": -0.637053,
         "liq_short_dist_pct": 10.667567,
-        "news_count": 21,
-        "news_sentiment": -0.054344,
+        "news_count": 22,
+        "news_sentiment": -0.059007,
         "news_high_impact": 5,
         "news_coin_specific": 1,
         "xrp_legal_etf_flag": 1,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": 3.6e-05,
+        "funding_rate": 3.2e-05,
         "oi_usd": 83038790.877,
         "oi_change_24h": 0.011679,
-        "long_short_ratio": 3.32
+        "long_short_ratio": 3.34
       },
       "model_validated": false,
       "volume": {
@@ -1671,6 +1672,17 @@
   },
   "headlines": [
     {
+      "title": "AI threat is \u2018equally, if not more worrisome\u2019 than quantum threat, Aptos CEO says",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-ai-threat-equally-if-not-more-worrisome-than-quantum-threat-aptos-ceo-says-450668",
+      "impact": "low",
+      "sentiment": -0.2,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "3:40 AM"
+    },
+    {
       "title": "Bitcoin falls under $49,000 for the first time since February 2024 as liquidations top $1 billion",
       "source": "www.theblock.co",
       "link": "https://www.theblock.co/news/markets/2026-12-04-bitcoin-falls-under-49000-first-time-february-2024-liquidations-near-1-billion-450679",
@@ -1823,17 +1835,6 @@
         "market"
       ],
       "time_manila": "12:16 AM"
-    },
-    {
-      "title": "Espresso clocks 17-second average in quantum-resistant Bitcoin test",
-      "source": "cointelegraph.com",
-      "link": "https://cointelegraph.com/news/espresso-clocks-average-quantum-resistant-bitcoin-test?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "impact": "high",
-      "sentiment": 0.78,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "12:00 AM"
     }
   ],
   "run_time_manila": "Dec 5, 2026 3:00 AM",
