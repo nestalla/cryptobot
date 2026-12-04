@@ -50,7 +50,8 @@
   .lc-price { font-size:20px; font-weight:800; } .lc-sub { color:var(--mute); font-size:12px; }
   .lc-info { font-size:12px; color:var(--mute); min-height:16px; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
   .lc-info b { color:var(--ink); font-weight:600; }
-  #lcSvg { width:100%; display:block; touch-action:pan-y; }
+  .lcSvg { width:100%; display:block; touch-action:pan-y; }
+  .lc-in { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; margin:4px 0 10px; }
   .lc-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--mute); margin-top:6px; }
   .lc-legend i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:4px; border-radius:2px; }
   .live-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--up); margin-right:5px; animation:pulse 1.6s infinite; }
@@ -115,23 +116,6 @@
     <button class="btn ghost" id="clearTok">Remove token</button>
   </div>
 
-  <div class="lc" id="lc">
-    <div class="lc-top">
-      <div>
-        <div class="lc-price" id="lcPrice">—</div>
-        <div class="lc-sub" id="lcSub"><span class="live-dot"></span>Live · Coinbase</div>
-      </div>
-      <div class="seg" id="lcCoin"><button data-v="BTC" class="on">BTC</button><button data-v="XRP">XRP</button></div>
-      <div class="seg" id="lcTf"><button data-v="D" class="on">Daily</button><button data-v="W">Weekly</button><button data-v="M">Monthly</button></div>
-    </div>
-    <div class="lc-info" id="lcInfo">Touch or hover a candle for details</div>
-    <svg id="lcSvg" role="img" aria-label="Live candlestick chart"></svg>
-    <div class="lc-info" id="lcOff"></div>
-    <div class="lc-legend">
-      <span><i style="background:#c084fc"></i>MA50</span><span><i style="background:#f472b6"></i>MA100</span>
-      <span><i style="background:#3b82f6"></i>Next resistance / support</span><span><i style="background:#facc15"></i>Liquidity</span>
-    </div>
-  </div>
   <div id="banner"></div>
   <div class="cards" id="cards"></div>
   <div class="strip" id="strip"></div>
@@ -194,59 +178,6 @@ async function loadData() {
   const fc = await fetch("data/forecasts.json" + bust).then(r => r.json()).catch(() => null);
   const csv = await fetch("data/history.csv" + bust).then(r => r.ok ? r.text() : "").catch(() => "");
   return { fc, hist: parseCSV(csv) };
-}
-
-// ---------- chart (7 days, hourly) with zones and daily moving averages
-function chart(coin, d) {
-  const pts = (d.chart || []).map(([t, v]) => [Date.parse(t), v]);
-  if (pts.length < 2) return "";
-  const W = 360, H = 170, L = 4, R = 92, T = 10, B = 18;
-  const last = pts[pts.length - 1][1];
-  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
-  const res = d.resistances || (d.resistance ? [d.resistance] : []);
-  const sup = d.supports || (d.support ? [d.support] : []);
-  const R1 = res[0], S1 = sup[0], lq = d.liquidity || {};
-  const BLUE = "#3b82f6", YEL = "#facc15";
-  [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && Math.abs(z.mid / last - 1) < 0.12) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
-  const pad = (hi - lo) * 0.06 || hi * 0.01; lo -= pad; hi += pad;
-  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
-  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  const inView = v => v >= lo && v <= hi;
-  const labels = [];
-  const addLabel = (v, text, col) => labels.push({ y: Math.min(H - B, Math.max(T + 8, Y(Math.min(hi, Math.max(lo, v))) + 4)), text, col });
-  let svg = "";
-  // liquidity: yellow upper and lower bands
-  [[lq.upper, "Liq ↑"], [lq.lower, "Liq ↓"]].forEach(([z, n]) => {
-    if (!z) return;
-    if (inView(z.mid)) svg += `<rect x="${L}" width="${W - L - R}" y="${Y(z.high) - 2}" height="${Math.max(4, Y(z.low) - Y(z.high) + 4)}" fill="${YEL}" fill-opacity=".28"/>`;
-    addLabel(z.mid, `${n} ${money(z.mid)}`, YEL);
-  });
-  // next resistance and next support: blue lines
-  [[R1, "Res"], [S1, "Sup"]].forEach(([z, n]) => {
-    if (!z) return;
-    if (inView(z.mid)) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(z.mid)}" y2="${Y(z.mid)}" stroke="${BLUE}" stroke-width="1.8"/>`;
-    addLabel(z.mid, `${n} ${money(z.mid)}${inView(z.mid) ? "" : z.mid > hi ? " ↑" : " ↓"}`, BLUE);
-  });
-  const ma = d.moving_averages || {};
-  [["ma50", "MA50", "#c084fc"], ["ma100", "MA100", "#f472b6"]].forEach(([k, n, col]) => {
-    const v = ma[k]; if (v == null) return;
-    if (inView(v)) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.1"/>`;
-    addLabel(v, `${n} ${money(v)}${inView(v) ? "" : v > hi ? " ↑" : " ↓"}`, col);
-  });
-  labels.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 11) labels[i].y = labels[i - 1].y + 11;
-  const shift = Math.max(0, labels.length ? labels[labels.length - 1].y - (H - 4) : 0);
-  labels.forEach(l => svg += `<text x="${W - R + 4}" y="${l.y - shift}" font-size="9.5" fill="${l.col}">${esc(l.text)}</text>`);
-  // day ticks
-  for (let i = 1; i < 7; i++) { const x = L + i / 7 * (W - L - R); svg += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H - B}" stroke="#2a2f3a" stroke-width=".6"/>`; }
-  const path = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
-  const col = d.call === "UP" ? "var(--up)" : "var(--down)";
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${coin} price, last 7 days, with support, resistance and moving averages">
-    ${svg}<path d="${path}" fill="none" stroke="#c9d1dc" stroke-width="1.3"/>
-    <circle cx="${X(t1)}" cy="${Y(last)}" r="3.5" fill="${col}"/>
-    <text x="${L}" y="${H - 4}" font-size="10" fill="#8a93a3">7 days ago</text>
-    <text x="${W - R}" y="${H - 4}" font-size="10" fill="#8a93a3" text-anchor="end">now</text>
-  </svg>`;
 }
 
 function maBox(ma, price) {
@@ -312,8 +243,8 @@ function card(coin, d) {
       <div><div class="k">Time left</div><div class="v" id="left-${coin}">…</div></div>
     </div>
     <div class="ind">${rsiChip("RSI 1h", d.rsi_1h)}${rsiChip("RSI 4h", d.rsi_4h)}${mv}</div>
+    ${liveBlock(coin)}
     ${volBox(d.volume)}
-    ${chart(coin, d)}
     <h3>Why</h3><ol class="why">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
     ${levelsBox(d)}
     ${maBox(d.moving_averages, d.price)}
@@ -348,7 +279,7 @@ function render() {
   $("tabs").innerHTML = Object.keys(fc.coins).map(c => `<button data-c="${c}">${c}</button>`).join("");
   drawHist();
   tickLive();
-  if (typeof drawLive === 'function') drawLive();
+  drawLive();
 }
 
 // ---------- live tracker
@@ -433,10 +364,25 @@ async function runNow() {
 }
 
 
-// ---------- live candlestick chart (Coinbase public data, no key)
-const LC = { coin: "BTC", tf: "D", daily: {}, hover: null, loaded: {} };
-const TF_SHOW = { D: 120, W: 104, M: 60 };
+// ---------- live candlestick charts (one per coin card; Coinbase public data, no key)
+const LC = { daily: {}, hourly: {}, loaded: {}, tf: { BTC: "H", XRP: "H" }, hover: {} };
+const TF_SHOW = { H: 168, D: 120, W: 104, M: 60 };
 const DAY = 864e5;
+
+function liveBlock(coin) {
+  const tf = LC.tf[coin] || "H";
+  return `<div class="lc-in">
+    <div class="lc-top">
+      <div><div class="lc-price" id="lcPrice-${coin}">—</div><div class="lc-sub" id="lcSub-${coin}"><span class="live-dot"></span>Live · Coinbase</div></div>
+      <div class="seg" data-coin="${coin}">${["H", "D", "W", "M"].map(v => `<button data-v="${v}" class="${v === tf ? "on" : ""}">${{ H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" }[v]}</button>`).join("")}</div>
+    </div>
+    <div class="lc-info" id="lcInfo-${coin}">Touch or hover a candle for details</div>
+    <svg class="lcSvg" id="lcSvg-${coin}" role="img" aria-label="${coin} live candlestick chart"></svg>
+    <div class="lc-info" id="lcOff-${coin}"></div>
+    <div class="lc-legend"><span><i style="background:#c084fc"></i>MA50</span><span><i style="background:#f472b6"></i>MA100</span>
+      <span><i style="background:#3b82f6"></i>Next resistance / support</span><span><i style="background:#facc15"></i>Liquidity</span></div>
+  </div>`;
+}
 
 async function fetchDaily(coin) {
   const p = PRODUCTS[coin], rows = new Map();
@@ -452,7 +398,15 @@ async function fetchDaily(coin) {
   return [...rows.values()].sort((a, b) => a.t - b.t);
 }
 
+async function fetchHourly(coin) {
+  const end = Date.now(), start = end - 170 * 36e5;
+  const url = `https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/candles?granularity=3600&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`;
+  const r = await fetch(url); if (!r.ok) return [];
+  return (await r.json()).map(([t, l, h, o, c, v]) => ({ t: t * 1000, o, h, l, c, v })).sort((a, b) => a.t - b.t);
+}
+
 function periodStart(t, tf) {
+  if (tf === "H") return Math.floor(t / 36e5) * 36e5;
   const d = new Date(t);
   if (tf === "W") { const wd = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd); }
   if (tf === "M") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
@@ -460,7 +414,7 @@ function periodStart(t, tf) {
 }
 
 function aggregate(daily, tf) {
-  if (tf === "D") return daily.map(x => ({ ...x }));
+  if (tf === "D" || tf === "H") return daily.map(x => ({ ...x }));
   const out = [];
   for (const x of daily) {
     const k = periodStart(x.t, tf), cur = out[out.length - 1];
@@ -471,34 +425,38 @@ function aggregate(daily, tf) {
 }
 
 const sma = (arr, n) => arr.map((_, i) => i + 1 < n ? null : arr.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n);
-const fmtDate = (t, tf) => new Date(t).toLocaleDateString("en-US", tf === "M" ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: tf === "W" ? "2-digit" : undefined, timeZone: "UTC" });
+const fmtDate = (t, tf) => tf === "H" ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", timeZone: "Asia/Manila" }) : new Date(t).toLocaleDateString("en-US", tf === "M" ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: tf === "W" ? "2-digit" : undefined, timeZone: "UTC" });
 
-function drawLive() {
-  const svg = $("lcSvg"), daily = LC.daily[LC.coin];
-  if (!daily || !daily.length) { svg.setAttribute("viewBox", "0 0 360 60"); svg.innerHTML = `<text x="8" y="34" font-size="13" fill="#8a93a3">${LC.loaded[LC.coin] === false ? "Live data unavailable right now (Coinbase did not respond)." : "Loading live candles…"}</text>`; return; }
-  const all = aggregate(daily, LC.tf);
-  const closes = all.map(x => x.c), m50 = sma(closes, 50), m100 = sma(closes, 100);
-  const n = Math.min(TF_SHOW[LC.tf], all.length), off = all.length - n;
+function drawLive(coin) {
+  if (!coin) { Object.keys(PRODUCTS).forEach(drawLive); return; }
+  const svg = $("lcSvg-" + coin); if (!svg) return;
+  const tf = LC.tf[coin] || "H", daily = tf === "H" ? LC.hourly[coin] : LC.daily[coin];
+  if (!daily || !daily.length) { svg.setAttribute("viewBox", "0 0 360 60"); svg.innerHTML = `<text x="8" y="34" font-size="13" fill="#8a93a3">${LC.loaded[coin] === false ? "Live data unavailable right now (Coinbase did not respond)." : "Loading live candles…"}</text>`; return; }
+  const all = aggregate(daily, tf);
+  const closes = all.map(x => x.c);
+  const dma = ((FC && FC.coins[coin]) || {}).moving_averages || {};
+  // 7 Days view: daily 50/100 MAs as flat lines (as before); other views: MAs of that timeframe
+  const m50 = tf === "H" ? closes.map(() => dma.ma50 ?? null) : sma(closes, 50);
+  const m100 = tf === "H" ? closes.map(() => dma.ma100 ?? null) : sma(closes, 100);
+  const n = Math.min(TF_SHOW[tf], all.length), off = all.length - n;
   const bars = all.slice(off), s50 = m50.slice(off), s100 = m100.slice(off);
-  const W = Math.max(340, Math.round(svg.clientWidth || 360)), H = 340, L = 6, R = 78, T = 10, PB = 250, VB = 300, B = 320;
+  const W = Math.max(320, Math.round(svg.clientWidth || 360)), H = 330, L = 4, R = 74, T = 10, PB = 240, VB = 290, B = 310;
   const pw = W - L - R, step = pw / n, cw = Math.max(1.5, Math.min(14, step * 0.68));
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h));
   [...s50, ...s100].forEach(v => { if (v != null && v > lo * 0.85 && v < hi * 1.15) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const d = (FC && FC.coins[LC.coin]) || {};
+  const d = (FC && FC.coins[coin]) || {};
   const R1 = (d.resistances || [])[0], S1 = (d.supports || [])[0], lq = d.liquidity || {};
   const last = bars[bars.length - 1].c;
   [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && z.mid > lo * 0.97 && z.mid < hi * 1.03) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
   const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
   const X = i => L + step * (i + 0.5), Y = v => T + (hi - v) / (hi - lo) * (PB - T);
-  const vmax = Math.max(...bars.map(b => b.v * b.c)), VY = v => B - (v / vmax) * (B - VB);
+  const vmax = Math.max(...bars.map(b => b.v * b.c)) || 1, VY = v => B - (v / vmax) * (B - VB);
   let g = "";
-  // grid + price axis
+  const ticks = [];
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v);
-    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#232833"/><text x="${W - R + 6}" y="${y + 3}" font-size="10" fill="#6b7383">${money(v)}</text>`; }
-  // date labels
-  const every = Math.ceil(n / 5);
-  bars.forEach((b, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${X(i)}" y="${H - 4}" font-size="10" fill="#6b7383" text-anchor="middle">${fmtDate(b.t, LC.tf)}</text>`; });
-  // liquidity (yellow) and next resistance/support (blue)
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#232833"/>`; ticks.push([y, money(v)]); }
+  const every = tf === "H" ? 48 : Math.ceil(n / 4);
+  bars.forEach((b, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${X(i)}" y="${H - 4}" font-size="10" fill="#6b7383" text-anchor="middle">${fmtDate(b.t, tf)}</text>`; });
   const labels = [], offChart = [];
   const lab = (v, text, col) => (v >= lo && v <= hi) ? labels.push({ y: Y(v) + 3, text, col })
     : offChart.push(`<span style="color:${col}">${esc(text)} ${v > hi ? "↑" : "↓"}</span>`);
@@ -508,66 +466,74 @@ function drawLive() {
   [[R1, "Res"], [S1, "Sup"]].forEach(([z, nm]) => { if (!z) return;
     if (z.mid >= lo && z.mid <= hi) g += `<line x1="${L}" x2="${W - R}" y1="${Y(z.mid)}" y2="${Y(z.mid)}" stroke="#3b82f6" stroke-width="1.6"/>`;
     lab(z.mid, `${nm} ${money(z.mid)}`, "#3b82f6"); });
-  // volume
   bars.forEach((b, i) => { g += `<rect x="${X(i) - cw / 2}" y="${VY(b.v * b.c)}" width="${cw}" height="${B - VY(b.v * b.c)}" fill="${b.c >= b.o ? "#22c55e" : "#ef4444"}" fill-opacity=".35"/>`; });
-  // candles
-  bars.forEach((b, i) => { const up = b.c >= b.o, col = up ? "#22c55e" : "#ef4444", x = X(i);
+  bars.forEach((b, i) => { const col = b.c >= b.o ? "#22c55e" : "#ef4444", x = X(i);
     g += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1"/>
       <rect x="${x - cw / 2}" y="${Y(Math.max(b.o, b.c))}" width="${cw}" height="${Math.max(1, Math.abs(Y(b.o) - Y(b.c)))}" fill="${col}"/>`; });
-  // moving averages
-  const line = (arr, col) => { const ptsStr = arr.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");
-    if (ptsStr) g += `<polyline points="${ptsStr}" fill="none" stroke="${col}" stroke-width="1.4"/>`; };
+  const line = (arr, col) => { const pts = arr.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");
+    if (pts) g += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.4"${tf === "H" ? ' stroke-dasharray="4 3"' : ""}/>`; };
   line(s50, "#c084fc"); line(s100, "#f472b6");
-  // last price tag
+  if (tf === "H") [[dma.ma50, "MA50"], [dma.ma100, "MA100"]].forEach(([v, nm], k) => { if (v != null) lab(v, `${nm} ${money(v)}`, k ? "#f472b6" : "#c084fc"); });
   g += `<line x1="${L}" x2="${W - R}" y1="${Y(last)}" y2="${Y(last)}" stroke="#e9ecf1" stroke-dasharray="2 3" stroke-width=".8"/>
     <rect x="${W - R + 2}" y="${Y(last) - 8}" width="${R - 4}" height="16" rx="3" fill="#e9ecf1"/><text x="${W - R + 6}" y="${Y(last) + 4}" font-size="10.5" font-weight="700" fill="#0f1115">${money(last)}</text>`;
-  labels.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 11) labels[i].y = labels[i - 1].y + 11;
-  labels.forEach(l => { if (Math.abs(l.y - Y(last)) > 9) g += `<text x="${W - R + 6}" y="${l.y}" font-size="9.5" fill="${l.col}">${esc(l.text)}</text>`; });
-  // hover crosshair
-  if (LC.hover != null && LC.hover < n) { const x = X(LC.hover); g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${B}" stroke="#8a93a3" stroke-width=".7" stroke-dasharray="3 3"/>`; }
-  g += `<rect id="lcHit" x="${L}" y="${T}" width="${pw}" height="${B - T}" fill="transparent"/>`;
+  // keep level labels clear of the price tag and of each other; drop axis ticks they would cover
+  const yl = Y(last) + 4;
+  labels.forEach(l => { if (Math.abs(l.y - yl) < 12) l.y = l.y < yl ? yl - 12 : yl + 12; });
+  const above = labels.filter(l => l.y < yl).sort((a, b) => b.y - a.y), below = labels.filter(l => l.y >= yl).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < above.length; i++) if (above[i - 1].y - above[i].y < 11) above[i].y = above[i - 1].y - 11;
+  for (let i = 1; i < below.length; i++) if (below[i].y - below[i - 1].y < 11) below[i].y = below[i - 1].y + 11;
+  labels.forEach(l => g += `<text x="${W - R + 6}" y="${l.y}" font-size="9.5" fill="${l.col}">${esc(l.text)}</text>`);
+  ticks.forEach(([y, t]) => { if (Math.abs(y + 3 - yl) > 11 && labels.every(l => Math.abs(l.y - (y + 3)) > 10)) g += `<text x="${W - R + 6}" y="${y + 3}" font-size="10" fill="#6b7383">${t}</text>`; });
+  const hv = LC.hover[coin];
+  if (hv != null && hv < n) { const x = X(hv); g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${B}" stroke="#8a93a3" stroke-width=".7" stroke-dasharray="3 3"/>`; }
+  g += `<rect class="lcHit" x="${L}" y="${T}" width="${pw}" height="${B - T}" fill="transparent"/>`;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = g;
-  $("lcOff").innerHTML = offChart.length ? "Outside this view: " + offChart.join(" · ") : "";
-  // header + info
+  $("lcOff-" + coin).innerHTML = offChart.length ? "Outside this view: " + offChart.join(" · ") : "";
   const prev = all.length > 1 ? all[all.length - 2].c : last, ch = last / prev - 1;
-  $("lcPrice").innerHTML = `${LC.coin} ${money(last)} <span class="${ch >= 0 ? "ok" : "bad"}" style="font-size:14px">${ch >= 0 ? "+" : ""}${(ch * 100).toFixed(2)}%</span>`;
-  const hb = LC.hover != null && LC.hover < n ? LC.hover : n - 1, b = bars[hb];
-  const m = (arr) => arr[hb] != null ? money(arr[hb]) : "—";
-  $("lcInfo").innerHTML = `<b>${fmtDate(b.t, LC.tf)}</b> · O <b>${money(b.o)}</b> H <b>${money(b.h)}</b> L <b>${money(b.l)}</b> C <b>${money(b.c)}</b> · Vol <b>${usd(b.v * b.c)}</b> · MA50 <b>${m(s50)}</b> MA100 <b>${m(s100)}</b>`;
-  const hit = $("lcHit");
-  const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width; LC.hover = Math.max(0, Math.min(n - 1, Math.floor((x - L) / step))); drawLive(); };
+  const tfWord = { H: "this hour", D: "today", W: "this week", M: "this month" }[tf];
+  $("lcPrice-" + coin).innerHTML = `${money(last)} <span class="${ch >= 0 ? "ok" : "bad"}" style="font-size:14px">${ch >= 0 ? "+" : ""}${(ch * 100).toFixed(2)}% ${tfWord}</span>`;
+  const hb = hv != null && hv < n ? hv : n - 1, b = bars[hb];
+  const m = arr => arr[hb] != null ? money(arr[hb]) : "—";
+  $("lcInfo-" + coin).innerHTML = `<b>${fmtDate(b.t, tf)}</b> · O <b>${money(b.o)}</b> H <b>${money(b.h)}</b> L <b>${money(b.l)}</b> C <b>${money(b.c)}</b> · Vol <b>${usd(b.v * b.c)}</b> · MA50 <b>${m(s50)}</b> MA100 <b>${m(s100)}</b>`;
+  const hit = svg.querySelector(".lcHit");
+  const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width; LC.hover[coin] = Math.max(0, Math.min(n - 1, Math.floor((x - L) / step))); drawLive(coin); };
   hit.onpointermove = move; hit.onpointerdown = move;
-  hit.onpointerleave = () => { LC.hover = null; drawLive(); };
+  hit.onpointerleave = () => { LC.hover[coin] = null; drawLive(coin); };
 }
 
 async function loadLive(coin) {
-  try { const rows = await fetchDaily(coin); LC.daily[coin] = rows; LC.loaded[coin] = rows.length > 0; }
+  try { const [hr, rows] = await Promise.all([fetchHourly(coin), fetchDaily(coin)]); LC.hourly[coin] = hr; LC.daily[coin] = rows; LC.loaded[coin] = rows.length > 0 || hr.length > 0; }
   catch { LC.loaded[coin] = false; }
-  if (coin === LC.coin) drawLive();
+  drawLive(coin);
 }
 
 async function liveTick() {
-  const coin = LC.coin, daily = LC.daily[coin];
-  if (!daily || !daily.length) return;
-  const px = await livePrice(coin); if (px == null) return;
-  const today = periodStart(Date.now(), "D"), lastBar = daily[daily.length - 1];
-  if (lastBar.t === today) { lastBar.c = px; lastBar.h = Math.max(lastBar.h, px); lastBar.l = Math.min(lastBar.l, px); }
-  else if (today > lastBar.t) daily.push({ t: today, o: lastBar.c, h: Math.max(lastBar.c, px), l: Math.min(lastBar.c, px), c: px, v: 0 });
-  $("lcSub").innerHTML = `<span class="live-dot"></span>Live · Coinbase · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}`;
-  drawLive();
+  for (const coin of Object.keys(PRODUCTS)) {
+    const px = await livePrice(coin); if (px == null) continue;
+    for (const [series, tfk] of [[LC.daily[coin], "D"], [LC.hourly[coin], "H"]]) {
+      if (!series || !series.length) continue;
+      const now = periodStart(Date.now(), tfk), lastBar = series[series.length - 1];
+      if (lastBar.t === now) { lastBar.c = px; lastBar.h = Math.max(lastBar.h, px); lastBar.l = Math.min(lastBar.l, px); }
+      else if (now > lastBar.t) { series.push({ t: now, o: lastBar.c, h: Math.max(lastBar.c, px), l: Math.min(lastBar.c, px), c: px, v: 0 }); if (tfk === "H") series.shift(); }
+    }
+    const sub = $("lcSub-" + coin);
+    if (sub) sub.innerHTML = `<span class="live-dot"></span>Live · Coinbase · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}`;
+    drawLive(coin);
+  }
 }
 
-$("lcCoin").onclick = e => { const v = e.target.dataset.v; if (!v) return; LC.coin = v; LC.hover = null;
-  $("lcCoin").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  drawLive(); if (!LC.daily[v]) loadLive(v); };
-$("lcTf").onclick = e => { const v = e.target.dataset.v; if (!v) return; LC.tf = v; LC.hover = null;
-  $("lcTf").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); drawLive(); };
+$("cards").addEventListener("click", e => {
+  const seg = e.target.closest(".seg[data-coin]"), v = e.target.dataset.v;
+  if (!seg || !v) return;
+  const coin = seg.dataset.coin; LC.tf[coin] = v; LC.hover[coin] = null;
+  seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  drawLive(coin);
+});
 window.addEventListener("resize", () => drawLive());
-drawLive(); loadLive("BTC");
+Object.keys(PRODUCTS).forEach(loadLive);
 setInterval(liveTick, 10000);
-setInterval(() => loadLive(LC.coin), 5 * 60 * 1000);
+setInterval(() => Object.keys(PRODUCTS).forEach(loadLive), 5 * 60 * 1000);
 
 // ---------- wire up
 $("runBtn").onclick = runNow;
