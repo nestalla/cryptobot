@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import config, data_sources as ds, explain, live, model, notify, pipeline, train
+from . import config, data_sources as ds, explain, features, live, model, notify, pipeline, train
 
 log = logging.getLogger("cryptobot.run")
 HIST_PATH = config.SITE_DATA / "history.csv"
@@ -170,8 +170,14 @@ def run():
         call_up = p >= 0.5
         mas = daily_mas(c, price)
         ma_levels = [(mas[k], f"{k[2:]}-day MA") for k in ("ma50", "ma100") if k in mas]
-        res_list, sup_list = live.display_zones(c, price, blevels + llevels + ma_levels)
+        # structure (swings, volume zones, round numbers, MAs) -> resistance / support
+        res_list, sup_list = live.display_zones(c, price, ma_levels)
         res, sup = (res_list[0] if res_list else None), (sup_list[0] if sup_list else None)
+        # liquidity (order-book walls, estimated liquidations) -> upper / lower band
+        liq_levels = blevels + llevels
+        liq_up = features.zone_list(price, liq_levels, True, 1, band=0.004, max_dist=0.10)
+        liq_dn = features.zone_list(price, liq_levels, False, 1, band=0.004, max_dist=0.10)
+        liquidity = {"upper": liq_up[0] if liq_up else None, "lower": liq_dn[0] if liq_dn else None}
 
         risks = [f"{e['title']} at {manila(e['time'], short=True)} Manila, inside this window" for e in cal_inside]
         risks += [f"High-impact news: {h['title']}" for h in high_news[:2]]
@@ -193,6 +199,7 @@ def run():
             "resistances": res_list,
             "supports": sup_list,
             "moving_averages": mas,
+            "liquidity": liquidity,
             "risks": risks,
             "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
             "model_validated": validated,

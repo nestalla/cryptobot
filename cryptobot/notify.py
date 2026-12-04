@@ -55,6 +55,11 @@ def body_html(fc: dict) -> str:
             out.append(f"<div>Resistance {i}: {_zone(r)} ({r['dist_pct']:+.1f}%, {e(', '.join(r['sources']))})</div>")
         for i, s_ in enumerate(d.get("supports") or [], 1):
             out.append(f"<div>Support {i}: {_zone(s_)} ({s_['dist_pct']:+.1f}%, {e(', '.join(s_['sources']))})</div>")
+        lq = d.get("liquidity") or {}
+        for name, key in (("Liquidity above", "upper"), ("Liquidity below", "lower")):
+            z = lq.get(key)
+            if z:
+                out.append(f"<div style='color:#a16207'>{name}: {_zone(z)} ({z['dist_pct']:+.1f}%, {e(', '.join(z['sources']))})</div>")
         ma = d.get("moving_averages") or {}
         for n in (50, 100):
             if f"ma{n}" in ma:

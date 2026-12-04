@@ -43,6 +43,7 @@
   .chip { font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ink); }
   .chip.hot { border-color:rgba(239,68,68,.5); color:#fca5a5; } .chip.cold { border-color:rgba(34,197,94,.5); color:#86efac; }
   table.vol { font-size:13px; margin-bottom:6px; } table.vol td, table.vol th { padding:5px 4px; white-space:normal; vertical-align:top; }
+  td.blue { color:#3b82f6; } td.liq { color:#facc15; }
   table.vol small { color:var(--mute); font-size:11px; }
   svg.chart { width:100%; height:auto; display:block; margin:4px 0 2px; }
   h3 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute); margin:12px 0 6px; font-weight:600; }
@@ -174,25 +175,32 @@ function chart(coin, d) {
   let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
   const res = d.resistances || (d.resistance ? [d.resistance] : []);
   const sup = d.supports || (d.support ? [d.support] : []);
-  const zones = [...res.map((z, i) => ({ z, col: "#ef4444", name: "R" + (i + 1) })), ...sup.map((z, i) => ({ z, col: "#22c55e", name: "S" + (i + 1) }))];
-  zones.forEach(({ z, name }) => { if (name.endsWith("1") || Math.abs(z.mid / last - 1) < 0.10) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
+  const R1 = res[0], S1 = sup[0], lq = d.liquidity || {};
+  const BLUE = "#3b82f6", YEL = "#facc15";
+  [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && Math.abs(z.mid / last - 1) < 0.12) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
   const pad = (hi - lo) * 0.06 || hi * 0.01; lo -= pad; hi += pad;
   const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
   const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const inView = v => v >= lo && v <= hi;
-  // labels on the right, nudged apart so they never overlap
   const labels = [];
   const addLabel = (v, text, col) => labels.push({ y: Math.min(H - B, Math.max(T + 8, Y(Math.min(hi, Math.max(lo, v))) + 4)), text, col });
   let svg = "";
-  zones.forEach(({ z, col, name }) => {
-    if (!inView(z.mid)) return;
-    svg += `<rect x="${L}" width="${W - L - R}" y="${Y(z.high) - 1.5}" height="${Math.max(3, Y(z.low) - Y(z.high) + 3)}" fill="${col}" fill-opacity="${name.endsWith("1") ? .24 : .12}"/>`;
-    addLabel(z.mid, `${name} ${money(z.mid)}`, col);
+  // liquidity: yellow upper and lower bands
+  [[lq.upper, "Liq ↑"], [lq.lower, "Liq ↓"]].forEach(([z, n]) => {
+    if (!z) return;
+    if (inView(z.mid)) svg += `<rect x="${L}" width="${W - L - R}" y="${Y(z.high) - 2}" height="${Math.max(4, Y(z.low) - Y(z.high) + 4)}" fill="${YEL}" fill-opacity=".28"/>`;
+    addLabel(z.mid, `${n} ${money(z.mid)}`, YEL);
+  });
+  // next resistance and next support: blue lines
+  [[R1, "Res"], [S1, "Sup"]].forEach(([z, n]) => {
+    if (!z) return;
+    if (inView(z.mid)) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(z.mid)}" y2="${Y(z.mid)}" stroke="${BLUE}" stroke-width="1.8"/>`;
+    addLabel(z.mid, `${n} ${money(z.mid)}${inView(z.mid) ? "" : z.mid > hi ? " ↑" : " ↓"}`, BLUE);
   });
   const ma = d.moving_averages || {};
-  [["ma50", "MA50", "#60a5fa"], ["ma100", "MA100", "#c084fc"]].forEach(([k, n, col]) => {
+  [["ma50", "MA50", "#c084fc"], ["ma100", "MA100", "#f472b6"]].forEach(([k, n, col]) => {
     const v = ma[k]; if (v == null) return;
-    if (inView(v)) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+    if (inView(v)) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.1"/>`;
     addLabel(v, `${n} ${money(v)}${inView(v) ? "" : v > hi ? " ↑" : " ↓"}`, col);
   });
   labels.sort((a, b) => a.y - b.y);
@@ -228,12 +236,16 @@ function levelsBox(d) {
   const sup = d.supports || (d.support ? [d.support] : []);
   const row = (z, name, cls) => `<tr><td class="${cls}"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
       <td><small>${esc(z.sources.join(", "))}</small></td></tr>`;
-  const rows = [...res.map((z, i) => [z, "R" + (i + 1), "bad"]).reverse(), ...sup.map((z, i) => [z, "S" + (i + 1), "ok"])];
+  const rows = [...res.map((z, i) => [z, "R" + (i + 1), "blue"]).reverse(), ...sup.map((z, i) => [z, "S" + (i + 1), "blue"])];
   if (!rows.length) return "";
   const nowRow = `<tr><td><b>Now</b></td><td><b>${money(d.price)}</b></td><td></td><td></td></tr>`;
   const html = rows.map(([z, n, c]) => row(z, n, c));
   html.splice(res.length, 0, nowRow);
-  return `<h3>Resistance and support</h3><table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${html.join("")}</table>`;
+  const lq = d.liquidity || {};
+  const lrow = (z, name) => z ? `<tr><td class="liq"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td><td><small>${esc(z.sources.join(", "))}</small></td></tr>` : "";
+  const liq = lrow(lq.upper, "Liq ↑") + lrow(lq.lower, "Liq ↓");
+  return `<h3>Resistance and support</h3><table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${html.join("")}</table>
+    ${liq ? `<h3>Liquidity</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${liq}</table>` : ""}`;
 }
 
 // ---------- cards
