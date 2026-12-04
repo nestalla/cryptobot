@@ -1,0 +1,191 @@
+"""Twice-daily run (1 PM and 1 AM Manila): python -m cryptobot.run_forecast
+
+1. Update data   2. Grade forecasts from 12h ago   3. Forecast BTC and XRP
+4. Write docs/data/forecasts.json + history.csv   5. Email the result"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+from . import config, data_sources as ds, explain, live, model, notify, pipeline, train
+
+log = logging.getLogger("cryptobot.run")
+HIST_PATH = config.SITE_DATA / "history.csv"
+HIST_COLS = ["run_time_utc", "run_time_manila", "coin", "price", "prob_up", "call", "prob_call", "strength",
+             "target_time_utc", "target_price", "actual", "correct", "move_pct", "status", "model_validated"]
+
+
+def manila(ts: pd.Timestamp, short=False) -> str:
+    t = ts.tz_convert(config.MANILA)
+    return t.strftime("%-I:%M %p") if short else t.strftime("%b %-d, %Y %-I:%M %p")
+
+
+def _clean(v):
+    if isinstance(v, (np.floating, float)):
+        return None if np.isnan(v) else round(float(v), 6)
+    if isinstance(v, np.integer):
+        return int(v)
+    return v
+
+
+# --------------------------------------------------------------------------- history + scoring
+def load_history() -> pd.DataFrame:
+    if HIST_PATH.exists():
+        h = pd.read_csv(HIST_PATH).reindex(columns=HIST_COLS)
+        return h.astype({"actual": object, "status": object, "call": object, "strength": object})
+    return pd.DataFrame(columns=HIST_COLS)
+
+
+def grade(hist: pd.DataFrame, candles: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    for i, r in hist[hist["status"] == "pending"].iterrows():
+        c = candles.get(r["coin"])
+        if c is None or not len(c):
+            continue
+        closes = c["close"].set_axis(c.index + pd.Timedelta(hours=1))
+        tt = pd.Timestamp(r["target_time_utc"])
+        if tt not in closes.index:
+            continue
+        tp = float(closes[tt])
+        up = tp > float(r["price"])
+        hist.loc[i, ["target_price", "actual", "correct", "move_pct", "status"]] = [
+            tp, "UP" if up else "DOWN", int((r["call"] == "UP") == up), (tp / float(r["price"]) - 1) * 100, "scored"]
+    return hist
+
+
+def scorecard(hist: pd.DataFrame, coin: str, now: pd.Timestamp) -> dict:
+    s = hist[(hist["coin"] == coin) & (hist["status"] == "scored")].copy()
+    if not len(s):
+        return {"n": 0}
+    s["t"] = pd.to_datetime(s["run_time_utc"], utc=True)
+    s30 = s[s["t"] >= now - pd.Timedelta(days=30)]
+    correct = s["correct"].astype(float)
+    return {
+        "n": int(len(s)),
+        "hit": float(correct.mean()),
+        "n_30d": int(len(s30)),
+        "hit_30d": float(s30["correct"].astype(float).mean()) if len(s30) else None,
+        "always_up_hit": float((s["actual"] == "UP").mean()),
+    }
+
+
+# --------------------------------------------------------------------------- main
+def run():
+    now = datetime.now(timezone.utc)
+    candles, feats = pipeline.load_all(now)
+
+    if any(model.load(c) is None for c in config.COINS):
+        log.info("No trained model yet: training first (takes a few minutes)")
+        train.run(feats)
+
+    report_path = config.SITE_DATA / "model_report.json"
+    reports = {r["coin"]: r for r in json.loads(report_path.read_text())} if report_path.exists() else {}
+
+    heads = live.score_headlines(ds.fetch_headlines(config.HORIZON_H, now))
+    events = ds.fetch_calendar()
+
+    hist = grade(load_history(), candles)
+    out = {"generated_utc": now.isoformat(timespec="seconds"), "coins": {}, "headlines": []}
+    run_t = None
+
+    for coin in config.COINS:
+        f, bundle = feats[coin], model.load(coin)
+        d = {"data_notes": []}
+        out["coins"][coin] = d
+        if not len(f) or bundle is None:
+            d["data_notes"].append("No price data or model available; skipped this run")
+            continue
+        t = f.index.max()
+        if t < pd.Timestamp(now) - pd.Timedelta(hours=3):
+            d["data_notes"].append(f"Latest price is from {manila(t)}; data may be stale")
+        run_t = t if run_t is None else max(run_t, t)
+        c = candles[coin]
+        price = float(c["close"].iloc[-1])
+
+        # live signals (logged for future training; shown on the card)
+        book = ds.fetch_order_book(coin)
+        derivs = ds.fetch_derivatives(coin) or {}
+        if not book:
+            d["data_notes"].append("Order book unavailable")
+        if not derivs:
+            d["data_notes"].append("Derivatives data unavailable")
+        bsig, blevels = live.book_signals(book, price)
+        lsig, llevels = live.liquidation_levels(c, price, derivs.get("oi_change_24h"))
+        nsig, high_news = live.news_signals(heads, coin)
+        csig, cal_inside = live.calendar_signals(events, t)
+        live_row = {"t": t.isoformat(), "coin": coin, **bsig, **lsig, **nsig, **csig,
+                    **{k: v for k, v in derivs.items() if k != "source"}}
+        live.log_live_row(live_row)
+
+        row = f.loc[[t]].drop(columns=["label", "future_ret"], errors="ignore")
+        for k, v in live_row.items():
+            if k not in ("t", "coin"):
+                row[f"live_{k}"] = v
+        p, contrib = model.predict(bundle, row)
+        call_up = p >= 0.5
+        res, sup = live.display_zones(c, price, blevels + llevels)
+
+        risks = [f"{e['title']} at {manila(e['time'], short=True)} Manila, inside this window" for e in cal_inside]
+        risks += [f"High-impact news: {h['title']}" for h in high_news[:2]]
+        if derivs.get("funding_rate") is not None and abs(derivs["funding_rate"]) > 0.0005:
+            side = "longs" if derivs["funding_rate"] > 0 else "shorts"
+            risks.append(f"Funding rate {derivs['funding_rate'] * 100:.3f}%: {side} crowded, squeeze risk")
+
+        validated = bool(reports.get(coin, {}).get("passed", False))
+        d.update({
+            "price": price,
+            "run_time_utc": t.isoformat(),
+            "prob_up": round(p, 4),
+            "call": "UP" if call_up else "DOWN",
+            "prob_call": round(p if call_up else 1 - p, 4),
+            "strength": explain.strength(p),
+            "reasons": explain.top_reasons(row.iloc[0].reindex(bundle["columns"]), contrib, bundle["columns"], call_up),
+            "resistance": res,
+            "support": sup,
+            "risks": risks,
+            "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
+            "model_validated": validated,
+        })
+
+        prev = hist[(hist["coin"] == coin) & (hist["status"] == "scored")].tail(1)
+        if len(prev):
+            pr = prev.iloc[0]
+            d["previous"] = {"call": pr["call"], "prob_call": float(pr["prob_call"]), "actual": pr["actual"],
+                             "correct": bool(int(pr["correct"])), "move_pct": float(pr["move_pct"])}
+
+        new = {"run_time_utc": t.isoformat(), "run_time_manila": manila(t), "coin": coin, "price": price,
+               "prob_up": round(p, 4), "call": d["call"], "prob_call": d["prob_call"], "strength": d["strength"],
+               "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
+               "status": "pending", "model_validated": int(validated)}
+        hist = hist[~((hist["coin"] == coin) & (hist["run_time_utc"] == new["run_time_utc"]))]  # reruns replace
+        hist = pd.concat([hist, pd.DataFrame([new])], ignore_index=True)
+
+    if run_t is not None:
+        out["run_time_manila"] = manila(run_t)
+        out["run_time_manila_short"] = manila(run_t, short=True)
+        out["target_time_manila"] = manila(run_t + pd.Timedelta(hours=config.HORIZON_H))
+    else:
+        out["run_time_manila"] = out["run_time_manila_short"] = out["target_time_manila"] = manila(pd.Timestamp(now))
+    out["model_validated"] = all(d.get("model_validated", False) for d in out["coins"].values())
+    for coin, d in out["coins"].items():
+        d["scorecard"] = scorecard(hist, coin, pd.Timestamp(now))
+    out["headlines"] = [{"title": h["title"], "source": h["source"], "link": h["link"], "impact": h["impact"],
+                         "sentiment": round(h["sentiment"], 2), "coins": h["coins"],
+                         "time_manila": manila(pd.Timestamp(h["time"]), short=True)} for h in heads[:15]]
+    out["page_url"] = os.environ.get("PAGE_URL", "")
+
+    config.SITE_DATA.mkdir(parents=True, exist_ok=True)
+    hist.to_csv(HIST_PATH, index=False)
+    (config.SITE_DATA / "forecasts.json").write_text(json.dumps(out, indent=2, default=_clean))
+    log.info("Forecast written: %s", notify.subject(out))
+    notify.send(out)
+    return out
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    run()

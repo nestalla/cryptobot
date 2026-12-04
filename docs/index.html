@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CryptoBot · 12-hour BTC & XRP forecast</title>
+<meta name="theme-color" content="#0f1115">
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --ink:#e9ecf1; --mute:#8a93a3; --up:#22c55e; --down:#ef4444; --warn:#f59e0b; --accent:#60a5fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
+  header h1 { margin:0; font-size:22px; letter-spacing:.2px; }
+  header .sub { color:var(--mute); font-size:13px; margin-top:2px; }
+  .banner { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); color:#fcd38a; padding:10px 12px; border-radius:10px; margin:14px 0 0; font-size:13px; }
+  .cards { display:grid; gap:14px; margin-top:16px; }
+  @media (min-width:700px) { .cards { grid-template-columns:1fr 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .coin { font-weight:700; font-size:18px; }
+  .price { color:var(--mute); font-size:13px; }
+  .call { font-size:34px; font-weight:800; margin:6px 0 0; letter-spacing:.5px; }
+  .call.UP { color:var(--up); } .call.DOWN { color:var(--down); }
+  .prob { font-size:14px; color:var(--mute); }
+  .meter { height:8px; border-radius:6px; background:linear-gradient(90deg,var(--down) 0%, #3a3f4b 50%, var(--up) 100%); position:relative; margin:10px 0 14px; opacity:.85; }
+  .meter i { position:absolute; top:-4px; width:3px; height:16px; background:var(--ink); border-radius:2px; transform:translateX(-50%); }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute); margin:12px 0 6px; font-weight:600; }
+  ol { margin:0; padding-left:18px; } li { margin:3px 0; }
+  .lvl { display:flex; flex-wrap:wrap; column-gap:8px; font-size:14px; margin:4px 0; }
+  .lvl b { min-width:84px; font-weight:600; }
+  .lvl.res b { color:var(--down); } .lvl.sup b { color:var(--up); }
+  .lvl span { color:var(--mute); flex-basis:100%; font-size:12px; }
+  .risk { color:#fcd38a; font-size:13px; margin:3px 0; }
+  .note { color:var(--mute); font-size:12px; margin-top:6px; }
+  .prev { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; color:var(--mute); }
+  .ok { color:var(--up); } .bad { color:var(--down); }
+  .strip { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .stat .k { color:var(--mute); font-size:12px; } .stat .v { font-size:20px; font-weight:700; } .stat .s { color:var(--mute); font-size:12px; }
+  section { margin-top:22px; }
+  .tabs { display:flex; gap:8px; margin-bottom:8px; }
+  .tabs button { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:6px 14px; font:inherit; cursor:pointer; }
+  .tabs button.on { border-color:var(--accent); color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--mute); font-weight:600; }
+  .tbl { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px 8px; }
+  .news a { color:var(--ink); text-decoration:none; } .news li { margin:6px 0; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:6px; border:1px solid var(--line); color:var(--mute); margin-left:4px; }
+  .tag.high { border-color:rgba(245,158,11,.5); color:#fcd38a; }
+  footer { color:var(--mute); font-size:12px; margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CryptoBot</h1>
+    <div class="sub" id="when">Loading…</div>
+  </header>
+  <div id="banner"></div>
+  <div class="cards" id="cards"></div>
+  <div class="strip" id="strip"></div>
+
+  <section>
+    <h3>History (last 30 per coin)</h3>
+    <div class="tabs" id="tabs"></div>
+    <div class="tbl"><table id="hist"></table></div>
+  </section>
+
+  <section>
+    <h3>Headlines in this window</h3>
+    <ul class="news" id="news"></ul>
+  </section>
+
+  <footer>
+    Forecasts run at 1:00 PM and 1:00 AM Manila time and look 12 hours ahead. All times are Manila time.<br>
+    Research tool only — not financial advice. Short-term crypto moves are mostly noise; watch the hit rate before trusting any call.
+  </footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => v == null ? "—" : v >= 100 ? "$" + Math.round(v).toLocaleString() : "$" + v.toFixed(4);
+const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
+const zone = z => Math.abs(z.high / z.low - 1) < 0.0005 ? money(z.mid) : money(z.low) + "–" + money(z.high);
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/); if (lines.length < 2) return [];
+  const split = l => { const out = []; let cur = "", q = false;
+    for (const ch of l) { if (ch === '"') q = !q; else if (ch === "," && !q) { out.push(cur); cur = ""; } else cur += ch; }
+    out.push(cur); return out; };
+  const head = split(lines[0]);
+  return lines.slice(1).map(l => Object.fromEntries(split(l).map((v, i) => [head[i], v])));
+}
+
+function card(coin, d) {
+  if (!d.call) return `<div class="card"><div class="coin">${coin}</div><div class="note">${esc((d.data_notes||[]).join("; "))}</div></div>`;
+  const lv = (cls, name, z) => z ? `<div class="lvl ${cls}"><b>${name}</b>${zone(z)} <span>${esc(z.sources.join(", "))}</span></div>` : "";
+  const prev = d.previous ? `<div class="prev">Last call: ${d.previous.call} ${pct(d.previous.prob_call)} → went ${d.previous.actual} ${d.previous.move_pct.toFixed(2)}% <span class="${d.previous.correct ? "ok" : "bad"}">${d.previous.correct ? "✓" : "✗"}</span></div>` : "";
+  return `<div class="card">
+    <div class="top"><span class="coin">${coin}</span><span class="price">${money(d.price)}</span></div>
+    <div class="call ${d.call}">${d.call} <span class="prob">${pct(d.prob_call)} · ${d.strength}</span></div>
+    <div class="meter"><i style="left:${(d.prob_up * 100).toFixed(1)}%"></i></div>
+    <h3>Why</h3><ol>${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
+    <h3>Liquidity</h3>${lv("res", "Resistance", d.resistance)}${lv("sup", "Support", d.support)}
+    ${(d.risks||[]).length ? "<h3>Risk</h3>" + d.risks.map(r => `<div class="risk">${esc(r)}</div>`).join("") : ""}
+    ${(d.data_notes||[]).length ? `<div class="note">${esc(d.data_notes.join(" · "))}</div>` : ""}
+    ${prev}
+  </div>`;
+}
+
+let HIST = [], TAB = "BTC";
+function drawHist() {
+  const rows = HIST.filter(r => r.coin === TAB).slice(-30).reverse();
+  $("hist").innerHTML = "<tr><th>Made</th><th>Call</th><th>Prob</th><th>Price</th><th>Result</th><th>Move</th></tr>" +
+    rows.map(r => `<tr><td>${esc(r.run_time_manila)}</td><td class="${r.call === "UP" ? "ok" : "bad"}">${r.call}</td>
+      <td>${pct(+r.prob_call)}</td><td>${money(+r.price)}</td>
+      <td>${r.status === "scored" ? (r.correct === "1" || r.correct === "1.0" ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>') + " " + r.actual : "pending"}</td>
+      <td>${r.move_pct ? (+r.move_pct).toFixed(2) + "%" : ""}</td></tr>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === TAB));
+}
+
+(async () => {
+  const bust = "?t=" + Date.now();
+  const fc = await fetch("data/forecasts.json" + bust).then(r => r.json()).catch(() => null);
+  if (!fc) { $("when").textContent = "No forecast yet — the first run will appear here."; return; }
+  $("when").textContent = `Made ${fc.run_time_manila} · forecast for ${fc.target_time_manila} (Manila)`;
+  if (!fc.model_validated) $("banner").innerHTML = `<div class="banner">The model has not yet beaten the simple baselines in testing. Treat these calls as unproven.</div>`;
+  $("cards").innerHTML = Object.entries(fc.coins).map(([c, d]) => card(c, d)).join("");
+  $("strip").innerHTML = Object.entries(fc.coins).map(([c, d]) => { const s = d.scorecard || {};
+    return `<div class="stat"><div class="k">${c} hit rate · 30 days</div><div class="v">${s.n_30d ? pct(s.hit_30d) : "—"}</div>
+      <div class="s">${s.n ? `All time ${pct(s.hit)} of ${s.n} · always-UP ${pct(s.always_up_hit)}` : "No graded forecasts yet"}</div></div>`; }).join("");
+  $("news").innerHTML = (fc.headlines || []).map(h => `<li><a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>
+    <span class="tag ${h.impact}">${h.impact}</span><span class="tag">${h.sentiment > 0 ? "+" : ""}${h.sentiment}</span> <span class="tag">${esc(h.time_manila)}</span></li>`).join("") || "<li class='note'>No headlines.</li>";
+  const csv = await fetch("data/history.csv" + bust).then(r => r.ok ? r.text() : "").catch(() => "");
+  HIST = parseCSV(csv);
+  $("tabs").innerHTML = Object.keys(fc.coins).map(c => `<button data-c="${c}">${c}</button>`).join("");
+  $("tabs").onclick = e => { if (e.target.dataset.c) { TAB = e.target.dataset.c; drawHist(); } };
+  drawHist();
+})();
+</script>
+</body>
+</html>
