@@ -73,6 +73,24 @@ def scorecard(hist: pd.DataFrame, coin: str, now: pd.Timestamp) -> dict:
     }
 
 
+def daily_mas(c: pd.DataFrame, price: float) -> dict:
+    """50- and 100-day simple moving averages of completed daily (UTC) closes."""
+    closes = c["close"].set_axis(c.index + pd.Timedelta(hours=1))
+    daily = closes.resample("D", label="left", closed="left").last()
+    if len(daily) and closes.index[-1].hour != 0:
+        daily = daily.iloc[:-1]  # drop today's unfinished day
+    out = {}
+    for n in (50, 100):
+        if len(daily) >= n:
+            ma = float(daily.tail(n).mean())
+            out[f"ma{n}"] = ma
+            out[f"ma{n}_dist_pct"] = (price / ma - 1) * 100      # where price is vs the MA
+            out[f"ma{n}_move_pct"] = (ma / price - 1) * 100      # move needed to reach the MA
+    if "ma50" in out and "ma100" in out:
+        out["trend"] = "50-day above 100-day (uptrend)" if out["ma50"] > out["ma100"] else "50-day below 100-day (downtrend)"
+    return out
+
+
 def volume_stats(c: pd.DataFrame) -> dict:
     """Coinbase volume in USD: last hour and last 24h, with the 7-day highs and lows."""
     w = c.tail(168)
@@ -150,7 +168,10 @@ def run():
                 row[f"live_{k}"] = v
         p, contrib = model.predict(bundle, row)
         call_up = p >= 0.5
-        res, sup = live.display_zones(c, price, blevels + llevels)
+        mas = daily_mas(c, price)
+        ma_levels = [(mas[k], f"{k[2:]}-day MA") for k in ("ma50", "ma100") if k in mas]
+        res_list, sup_list = live.display_zones(c, price, blevels + llevels + ma_levels)
+        res, sup = (res_list[0] if res_list else None), (sup_list[0] if sup_list else None)
 
         risks = [f"{e['title']} at {manila(e['time'], short=True)} Manila, inside this window" for e in cal_inside]
         risks += [f"High-impact news: {h['title']}" for h in high_news[:2]]
@@ -169,6 +190,9 @@ def run():
             "reasons": explain.top_reasons(row.iloc[0].reindex(bundle["columns"]), contrib, bundle["columns"], call_up),
             "resistance": res,
             "support": sup,
+            "resistances": res_list,
+            "supports": sup_list,
+            "moving_averages": mas,
             "risks": risks,
             "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
             "model_validated": validated,
@@ -179,7 +203,7 @@ def run():
             "mvrv_zone": explain.mvrv_zone(f.at[t, "mvrv"]) if "mvrv" in f and pd.notna(f.at[t, "mvrv"]) else None,
             "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
             "chart": [[ts.isoformat(), round(float(v), 6)] for ts, v in
-                      c["close"].tail(72).set_axis(c.index[-72:] + pd.Timedelta(hours=1)).items()],
+                      c["close"].tail(168).set_axis(c.index[-168:] + pd.Timedelta(hours=1)).items()],
         })
 
         prev = hist[(hist["coin"] == coin) & (hist["status"] == "scored")].tail(1)

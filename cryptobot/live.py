@@ -164,14 +164,15 @@ def calendar_signals(events: list[dict], t: pd.Timestamp) -> tuple[dict, list[di
 
 
 # --------------------------------------------------------------------------- display zones
-def display_zones(candles_start_idx: pd.DataFrame, price: float, extra_levels: list):
-    """Zones shown on the card: history levels + order-book walls + liquidation estimates."""
+def display_zones(candles_start_idx: pd.DataFrame, price: float, extra_levels: list, n: int = 2):
+    """Zones shown on the card, nearest first: history levels + order-book walls +
+    liquidation estimates + daily moving averages. Returns (resistances, supports)."""
     df = candles_start_idx.tail(721)
     df = df.set_axis(df.index + pd.Timedelta(hours=1))
     sh, sl = features.swing_points(df)
     levels, _ = features.historical_levels(df, sh, sl, price)
     levels += extra_levels
-    return features.nearest_zone(price, levels, True), features.nearest_zone(price, levels, False)
+    return features.zone_list(price, levels, True, n), features.zone_list(price, levels, False, n)
 
 
 def log_live_row(row: dict):

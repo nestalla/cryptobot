@@ -66,7 +66,7 @@ def describe(name: str, v: float, push_up: bool) -> str | None:
         "fear_greed": lambda: f"Fear & Greed at {v:.0f} ({'extreme fear' if v < 25 else 'fear' if v < 45 else 'extreme greed' if v > 75 else 'greed' if v > 55 else 'neutral'})",
         "fear_greed_chg_3d": lambda: f"Fear & Greed {'up' if v > 0 else 'down'} {abs(v):.0f} points in 3 days",
         "mvrv": lambda: f"MVRV at {v:.2f} ({mvrv_zone(v)})",
-        "mvrv_chg_7d": lambda: f"MVRV {'up' if v > 0 else 'down'} {abs(v) * 100:.0f}% in 7 days",
+        "mvrv_chg_7d": lambda: f"MVRV {'up' if v > 0 else 'down'} {abs(v) * 100:.1f}% in 7 days",
         "mvrv_vs_1y": lambda: f"MVRV {abs(v) * 100:.0f}% {'above' if v > 0 else 'below'} its 1-year average",
         "hour": lambda: "Typical move for this time of day",
         "dow": lambda: "Typical move for this day of the week",

@@ -84,6 +84,22 @@ def nearest_zone(price, levels, above=True, band=0.005):
     }
 
 
+def zone_list(price, levels, above=True, n=2, band=0.005, max_dist=0.25):
+    """Up to n distinct zones on one side, nearest first (next resistance / next support)."""
+    side = sorted([(p, s) for p, s in levels if (p > price if above else p < price) and abs(p / price - 1) <= max_dist],
+                  key=lambda x: abs(x[0] - price))
+    zones = []
+    while side and len(zones) < n:
+        anchor = side[0][0]
+        cl = [(p, s) for p, s in side if abs(p / anchor - 1) <= band]
+        side = [x for x in side if x not in cl]
+        ps, srcs = [p for p, _ in cl], sorted({s for _, s in cl})
+        mid = float(np.mean(ps))
+        zones.append({"low": float(min(ps)), "high": float(max(ps)), "mid": mid,
+                      "dist_pct": (mid / price - 1) * 100, "strength": len(srcs), "sources": srcs})
+    return zones
+
+
 def historical_levels(win: pd.DataFrame, sh: pd.Series, sl: pd.Series, price: float):
     """Levels that can be rebuilt from price history alone (so they are backtestable)."""
     levels = []

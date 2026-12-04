@@ -51,12 +51,15 @@ def body_html(fc: dict) -> str:
         out.append(f"<div style='color:#666'>Now {_money(d['price'])}</div><ol style='padding-left:18px'>")
         out += [f"<li>{e(r)}</li>" for r in d["reasons"]]
         out.append("</ol>")
-        if d.get("resistance"):
-            r = d["resistance"]
-            out.append(f"<div>Resistance: {_zone(r)} ({e(', '.join(r['sources']))})</div>")
-        if d.get("support"):
-            s = d["support"]
-            out.append(f"<div>Support: {_zone(s)} ({e(', '.join(s['sources']))})</div>")
+        for i, r in enumerate(d.get("resistances") or [], 1):
+            out.append(f"<div>Resistance {i}: {_zone(r)} ({r['dist_pct']:+.1f}%, {e(', '.join(r['sources']))})</div>")
+        for i, s_ in enumerate(d.get("supports") or [], 1):
+            out.append(f"<div>Support {i}: {_zone(s_)} ({s_['dist_pct']:+.1f}%, {e(', '.join(s_['sources']))})</div>")
+        ma = d.get("moving_averages") or {}
+        for n in (50, 100):
+            if f"ma{n}" in ma:
+                out.append(f"<div>{n}-day MA: {_money(ma[f'ma{n}'])} — price {abs(ma[f'ma{n}_dist_pct']):.1f}% "
+                           f"{'above' if ma[f'ma{n}_dist_pct'] > 0 else 'below'} (target {ma[f'ma{n}_move_pct']:+.1f}%)</div>")
         ind = []
         if d.get("rsi_1h") is not None:
             ind.append(f"RSI 1h {d['rsi_1h']:.0f}")
