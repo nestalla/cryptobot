@@ -1,0 +1,304 @@
+{
+  "generated_utc": "2026-12-04T18:52:36+00:00",
+  "coins": {
+    "BTC": {
+      "data_notes": [],
+      "price": 50078.25,
+      "run_time_utc": "2026-12-04T18:00:00+00:00",
+      "prob_up": 0.5272,
+      "call": "UP",
+      "prob_call": 0.5272,
+      "strength": "weak",
+      "reasons": [
+        "Last 24 hours -5.0%: supports UP",
+        "Volatility high (ATR 2.20% per hour): supports UP",
+        "Price near the lower Bollinger band: supports UP"
+      ],
+      "resistance": {
+        "low": 50516.434687500005,
+        "high": 50730.05,
+        "mid": 50623.242343750004,
+        "dist_pct": 1.088281526910384,
+        "strength": 2,
+        "sources": [
+          "sell wall",
+          "swing low"
+        ]
+      },
+      "support": {
+        "low": 50000.0,
+        "high": 50001.0,
+        "mid": 50000.5,
+        "dist_pct": -0.1552570227593808,
+        "strength": 2,
+        "sources": [
+          "round number",
+          "swing low"
+        ]
+      },
+      "risks": [
+        "High-impact news: Bitcoin ETFs shed $716 million as volume spikes amid \u2018largest capitulation day ever\u2019",
+        "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision"
+      ],
+      "live": {
+        "book_bid_usd_2pct": 11706067.011912,
+        "book_ask_usd_2pct": 36619418.753327,
+        "book_imbalance_2pct": -0.515532,
+        "ask_wall_dist_pct": 0.875,
+        "ask_wall_usd": 4980830.53439,
+        "wall_ratio": 0.0,
+        "liq_long_dist_pct": -1.547851,
+        "liq_short_dist_pct": 4.605408,
+        "news_count": 42,
+        "news_sentiment": -0.119225,
+        "news_high_impact": 7,
+        "news_coin_specific": 21,
+        "event_in_window": 0,
+        "hours_to_event": null,
+        "funding_rate": 0.0001,
+        "oi_usd": 2788696065.2674,
+        "oi_change_24h": -0.057727,
+        "long_short_ratio": 3.58
+      },
+      "model_validated": false,
+      "scorecard": {
+        "n": 0
+      }
+    },
+    "XRP": {
+      "data_notes": [],
+      "price": 0.7849,
+      "run_time_utc": "2026-12-04T18:00:00+00:00",
+      "prob_up": 0.5162,
+      "call": "UP",
+      "prob_call": 0.5162,
+      "strength": "weak",
+      "reasons": [
+        "Price 14.0% below the 200-hour average: supports UP",
+        "Last 3 days -17.5%: supports UP",
+        "Price below the long-term 4-hour trend (-23.0%): supports UP"
+      ],
+      "resistance": {
+        "low": 0.7858811250000001,
+        "high": 0.7898056250000001,
+        "mid": 0.787843375,
+        "dist_pct": 0.374999999999992,
+        "strength": 1,
+        "sources": [
+          "sell wall"
+        ]
+      },
+      "support": {
+        "low": 0.75,
+        "high": 0.75,
+        "mid": 0.75,
+        "dist_pct": -4.446426296343486,
+        "strength": 1,
+        "sources": [
+          "round number"
+        ]
+      },
+      "risks": [
+        "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision",
+        "High-impact news: Ripple CEO says firm \u2018moving faster\u2019 to make XRP \u2018quantum-safe\u2019 as crypto scrambles to upgrade security"
+      ],
+      "live": {
+        "book_bid_usd_2pct": 7715442.926578,
+        "book_ask_usd_2pct": 4184644.796893,
+        "book_imbalance_2pct": 0.296704,
+        "ask_wall_dist_pct": 0.125,
+        "ask_wall_usd": 677260.411149,
+        "wall_ratio": 0.0,
+        "liq_long_dist_pct": -1.062874,
+        "liq_short_dist_pct": 6.588419,
+        "news_count": 22,
+        "news_sentiment": -0.050726,
+        "news_high_impact": 5,
+        "news_coin_specific": 1,
+        "xrp_legal_etf_flag": 1,
+        "event_in_window": 0,
+        "hours_to_event": null,
+        "funding_rate": 1.7e-05,
+        "oi_usd": 83225269.2235,
+        "oi_change_24h": -0.001847,
+        "long_short_ratio": 3.26
+      },
+      "model_validated": false,
+      "scorecard": {
+        "n": 0
+      }
+    }
+  },
+  "headlines": [
+    {
+      "title": "Bitcoin Crashes Below $50K as Crypto Fear Hits Record Low: What's Next?",
+      "source": "decrypt.co",
+      "link": "https://decrypt.co/384578/bitcoin-price-crashes-below-50k-crypto-fear-hits-record-low",
+      "impact": "low",
+      "sentiment": -0.47,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "2:44 AM"
+    },
+    {
+      "title": "Standard Chartered halves bitcoin price targets through 2030 on AI and quantum risks",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/markets/2026-12-04-standard-chartered-bitcoin-price-targets-revised-ai-quantum-risks-450663",
+      "impact": "low",
+      "sentiment": 0.03,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "2:22 AM"
+    },
+    {
+      "title": "Elon Musk Says Bitcoin Faces 'No Immediate Risk' From AI as Crypto Security Fears Mount",
+      "source": "decrypt.co",
+      "link": "https://decrypt.co/384573/elon-muskbitcoin-faces-no-immediate-risk-ai-crypto-security-fears",
+      "impact": "high",
+      "sentiment": -0.37,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "2:15 AM"
+    },
+    {
+      "title": "CFTC sets out public-interest test for prediction markets",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/cftc-public-interest-test-prediction-markets-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "low",
+      "sentiment": 0.03,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "1:48 AM"
+    },
+    {
+      "title": "Mark Cuban Turns Bearish on Bitcoin, But Holds Millions 'Just in Case'",
+      "source": "decrypt.co",
+      "link": "https://decrypt.co/384571/mark-cuban-bearish-bitcoin-holds-millions-just-in-case",
+      "impact": "low",
+      "sentiment": -0.14,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "1:36 AM"
+    },
+    {
+      "title": "US economy loses 6,000 jobs in November ahead of Fed rate decision",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/us-economy-loses-6000-jobs-november-fed-rate-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "high",
+      "sentiment": -0.95,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "1:18 AM"
+    },
+    {
+      "title": "U.S. CFTC issues prediction markets rule to ensure trades are in public interest",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/policy/2026/12/04/u-s-cftc-issues-prediction-markets-rule-to-ensure-trades-are-in-public-interest",
+      "impact": "low",
+      "sentiment": -0.02,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "1:11 AM"
+    },
+    {
+      "title": "Bitcoin defends $50K as stocks ignore US jobs miss over Nvidia woes",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/markets/bitcoin-defends-50k-stocks-us-jobs-miss-nvidia-woes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "low",
+      "sentiment": -0.25,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "1:02 AM"
+    },
+    {
+      "title": "Google to Block Certain Elliptic Curve Cryptography Certificates: What It Means for Bitcoin",
+      "source": "decrypt.co",
+      "link": "https://decrypt.co/384555/google-block-elliptic-curve-cryptography-what-means-bitcoin",
+      "impact": "low",
+      "sentiment": -0.01,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:57 AM"
+    },
+    {
+      "title": "CFTC moves to cement sports betting oversight with public interest rule",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/regulation/2026-12-04-cftc-moves-to-cement-sports-betting-oversight-with-public-interest-rule-450651",
+      "impact": "low",
+      "sentiment": 0.18,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "12:49 AM"
+    },
+    {
+      "title": "Bitcoin adds to plunge, falling under $50,000 for first time in nearly three years",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/markets/2026/12/04/bitcoin-adds-to-plunge-falling-under-usd50-000-for-first-time-in-nearly-three-years",
+      "impact": "low",
+      "sentiment": -0.94,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:40 AM"
+    },
+    {
+      "title": "F2Pool cofounder backs post-quantum bitcoin upgrade as developers target January proposals",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-f2pool-cofounder-backs-post-quantum-bitcoin-upgrade-developers-target-january-proposals-450176",
+      "impact": "medium",
+      "sentiment": 0.36,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:28 AM"
+    },
+    {
+      "title": "\u2018Big comms failure\u2019: Ethlabs researchers say opaque quantum warnings would never fly on Ethereum",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-ethlabs-opaque-quantum-warnings-comms-failure-450629",
+      "impact": "low",
+      "sentiment": -0.32,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "12:16 AM"
+    },
+    {
+      "title": "Espresso clocks 17-second average in quantum-resistant Bitcoin test",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/espresso-clocks-average-quantum-resistant-bitcoin-test?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "high",
+      "sentiment": 0.78,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:00 AM"
+    },
+    {
+      "title": "Espresso reveals \u2018quantum-safe\u2019 Bitcoin method behind unusual mainnet transaction",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-espresso-reveals-quantum-safe-bitcoin-method-behind-unusual-mainnet-transaction-450625",
+      "impact": "low",
+      "sentiment": 0.14,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:00 AM"
+    }
+  ],
+  "run_time_manila": "Dec 5, 2026 2:00 AM",
+  "run_time_manila_short": "2:00 AM",
+  "target_time_manila": "Dec 5, 2026 2:00 PM",
+  "model_validated": false,
+  "page_url": "https://nestalla.github.io/cryptobot/"
+}

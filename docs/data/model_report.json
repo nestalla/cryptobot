@@ -1,0 +1,108 @@
+[
+  {
+    "coin": "BTC",
+    "trained_utc": "2026-12-04T18:54+00:00",
+    "backend": "lightgbm",
+    "rows": 43158,
+    "history_from": "2022-01-01 01:00:00+00:00",
+    "features": 39,
+    "walk_forward": {
+      "n": 12505,
+      "hit_rate": 0.5170731707317073,
+      "brier": 0.25293619928978084,
+      "strong_n": 5832,
+      "strong_hit_rate": 0.5190329218106996,
+      "baseline_always_up": 0.51187524990004,
+      "baseline_persistence": 0.48220711715313874,
+      "baseline_coin_flip": 0.5,
+      "by_confidence": {
+        "50-55%": {
+          "n": 6673,
+          "hit": 0.5153604076127679
+        },
+        "55-60%": {
+          "n": 3816,
+          "hit": 0.5125786163522013
+        },
+        "60-100%": {
+          "n": 2016,
+          "hit": 0.53125
+        }
+      }
+    },
+    "holdout": {
+      "n": 2161,
+      "hit_rate": 0.4868116612679315,
+      "brier": 0.2503319810227723,
+      "strong_n": 0,
+      "strong_hit_rate": null,
+      "baseline_always_up": 0.46321147616844055,
+      "baseline_persistence": 0.4868116612679315,
+      "baseline_coin_flip": 0.5,
+      "by_confidence": {
+        "50-55%": {
+          "n": 2161,
+          "hit": 0.4868116612679315
+        }
+      }
+    },
+    "passed": false
+  },
+  {
+    "coin": "XRP",
+    "trained_utc": "2026-12-04T18:54+00:00",
+    "backend": "lightgbm",
+    "rows": 29742,
+    "history_from": "2023-07-14 01:00:00+00:00",
+    "features": 44,
+    "walk_forward": {
+      "n": 12505,
+      "hit_rate": 0.5185125949620152,
+      "brier": 0.25612126253809087,
+      "strong_n": 7940,
+      "strong_hit_rate": 0.5144836272040302,
+      "baseline_always_up": 0.47628948420631745,
+      "baseline_persistence": 0.48564574170331865,
+      "baseline_coin_flip": 0.5,
+      "by_confidence": {
+        "50-55%": {
+          "n": 4565,
+          "hit": 0.5255202628696605
+        },
+        "55-60%": {
+          "n": 3456,
+          "hit": 0.47974537037037035
+        },
+        "60-100%": {
+          "n": 4484,
+          "hit": 0.5412578055307761
+        }
+      }
+    },
+    "holdout": {
+      "n": 2161,
+      "hit_rate": 0.5455807496529385,
+      "brier": 0.24762391851422105,
+      "strong_n": 126,
+      "strong_hit_rate": 0.5793650793650794,
+      "baseline_always_up": 0.44932901434521055,
+      "baseline_persistence": 0.5159648310967145,
+      "baseline_coin_flip": 0.5,
+      "by_confidence": {
+        "50-55%": {
+          "n": 2035,
+          "hit": 0.5434889434889435
+        },
+        "55-60%": {
+          "n": 98,
+          "hit": 0.5306122448979592
+        },
+        "60-100%": {
+          "n": 28,
+          "hit": 0.75
+        }
+      }
+    },
+    "passed": false
+  }
+]
