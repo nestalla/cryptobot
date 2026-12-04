@@ -17,6 +17,10 @@ def _money(v):
     return f"${v:,.0f}" if v >= 100 else f"${v:,.4f}"
 
 
+def _usd(v):
+    return f"${v / 1e9:.2f}B" if v >= 1e9 else f"${v / 1e6:.1f}M" if v >= 1e6 else f"${v / 1e3:.0f}K"
+
+
 def _zone(z):
     if abs(z["high"] / z["low"] - 1) < 0.0005:
         return _money(z["mid"])
@@ -62,6 +66,10 @@ def body_html(fc: dict) -> str:
             ind.append(f"MVRV {d['mvrv']:.2f} ({e(d.get('mvrv_zone') or '')})")
         if ind:
             out.append(f"<div>{' · '.join(ind)}</div>")
+        v = d.get("volume") or {}
+        if v:
+            out.append(f"<div>Volume 24h {_usd(v['last_24h_usd'])} ({v['vs_7d_avg_day'] * 100:+.0f}% vs 7-day avg) · "
+                       f"7-day high {_usd(v['high_24h_usd'])} · low {_usd(v['low_24h_usd'])}</div>")
         for rk in d.get("risks", []):
             out.append(f"<div style='color:#b35c00'>Risk: {e(rk)}</div>")
         pv = d.get("previous")

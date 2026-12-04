@@ -73,6 +73,28 @@ def scorecard(hist: pd.DataFrame, coin: str, now: pd.Timestamp) -> dict:
     }
 
 
+def volume_stats(c: pd.DataFrame) -> dict:
+    """Coinbase volume in USD: last hour and last 24h, with the 7-day highs and lows."""
+    w = c.tail(168)
+    if len(w) < 168:
+        return {}
+    usd = (w["volume"] * w["close"]).set_axis(w.index + pd.Timedelta(hours=1))
+    days = [usd.iloc[i * 24:(i + 1) * 24] for i in range(7)]  # 7 back-to-back 24h windows ending now
+    day_sums = [(d.index[-1], float(d.sum())) for d in days]
+    hi_d, lo_d = max(day_sums, key=lambda x: x[1]), min(day_sums, key=lambda x: x[1])
+    hi_h, lo_h = usd.idxmax(), usd.idxmin()
+    lbl = lambda ts: ts.tz_convert(config.MANILA).strftime("%b %-d, %-I %p")
+    return {
+        "last_hour_usd": float(usd.iloc[-1]),
+        "last_24h_usd": day_sums[-1][1],
+        "high_24h_usd": hi_d[1], "high_24h_end": lbl(hi_d[0]),
+        "low_24h_usd": lo_d[1], "low_24h_end": lbl(lo_d[0]),
+        "high_hour_usd": float(usd[hi_h]), "high_hour_at": lbl(hi_h),
+        "low_hour_usd": float(usd[lo_h]), "low_hour_at": lbl(lo_h),
+        "vs_7d_avg_day": day_sums[-1][1] / (sum(v for _, v in day_sums) / 7) - 1,
+    }
+
+
 # --------------------------------------------------------------------------- main
 def run():
     now = datetime.now(timezone.utc)
@@ -150,6 +172,7 @@ def run():
             "risks": risks,
             "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
             "model_validated": validated,
+            "volume": volume_stats(c),
             "rsi_1h": _clean(f.at[t, "rsi14"]),
             "rsi_4h": _clean(f.at[t, "rsi14_4h"]),
             "mvrv": _clean(f.at[t, "mvrv"]) if "mvrv" in f else None,

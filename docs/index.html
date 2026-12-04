@@ -42,6 +42,8 @@
   .ind { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
   .chip { font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ink); }
   .chip.hot { border-color:rgba(239,68,68,.5); color:#fca5a5; } .chip.cold { border-color:rgba(34,197,94,.5); color:#86efac; }
+  table.vol { font-size:13px; margin-bottom:6px; } table.vol td, table.vol th { padding:5px 4px; white-space:normal; vertical-align:top; }
+  table.vol small { color:var(--mute); font-size:11px; }
   svg.chart { width:100%; height:auto; display:block; margin:4px 0 2px; }
   h3 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute); margin:12px 0 6px; font-weight:600; }
   ol.why { margin:0; padding-left:18px; } ol.why li { margin:3px 0; }
@@ -125,6 +127,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = v => v == null || isNaN(v) ? "—" : v >= 100 ? "$" + Math.round(v).toLocaleString() : "$" + (+v).toFixed(4);
 const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
+const usd = v => v == null ? "—" : v >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round(v / 1e3) + "K";
 const zone = z => Math.abs(z.high / z.low - 1) < 0.0005 ? money(z.mid) : money(z.low) + "–" + money(z.high);
 const PRODUCTS = { BTC: "BTC-USD", XRP: "XRP-USD" };
 const OWNER = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : "nestalla";
@@ -197,6 +200,17 @@ function rsiChip(label, v) {
   return `<span class="chip ${cls}">${label} ${Math.round(v)} · ${word}</span>`;
 }
 
+function volBox(v) {
+  if (!v || v.last_24h_usd == null) return "";
+  const vs = v.vs_7d_avg_day, cls = vs > 0.25 ? "ok" : vs < -0.25 ? "bad" : "";
+  return `<h3>Volume (Coinbase, USD)</h3>
+    <table class="vol"><tr><th></th><th>Now</th><th>7-day high</th><th>7-day low</th></tr>
+    <tr><td>24 hours</td><td><b>${usd(v.last_24h_usd)}</b> <span class="${cls}">${vs >= 0 ? "+" : ""}${Math.round(vs * 100)}%</span></td>
+      <td>${usd(v.high_24h_usd)}<br><small>ended ${esc(v.high_24h_end)}</small></td><td>${usd(v.low_24h_usd)}<br><small>ended ${esc(v.low_24h_end)}</small></td></tr>
+    <tr><td>1 hour</td><td><b>${usd(v.last_hour_usd)}</b></td>
+      <td>${usd(v.high_hour_usd)}<br><small>${esc(v.high_hour_at)}</small></td><td>${usd(v.low_hour_usd)}<br><small>${esc(v.low_hour_at)}</small></td></tr></table>`;
+}
+
 function card(coin, d) {
   if (!d.call) return `<div class="card"><div class="coin">${coin}</div><div class="note">${esc((d.data_notes||[]).join("; "))}</div></div>`;
   const lv = (cls, name, z) => z ? `<div class="lvl ${cls}"><b>${name}</b>${zone(z)} <span>${esc(z.sources.join(", "))}</span></div>` : "";
@@ -212,6 +226,7 @@ function card(coin, d) {
       <div><div class="k">Time left</div><div class="v" id="left-${coin}">…</div></div>
     </div>
     <div class="ind">${rsiChip("RSI 1h", d.rsi_1h)}${rsiChip("RSI 4h", d.rsi_4h)}${mv}</div>
+    ${volBox(d.volume)}
     ${chart(coin, d)}
     <h3>Why</h3><ol class="why">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
     <h3>Liquidity</h3>${lv("res", "Resistance", d.resistance)}${lv("sup", "Support", d.support)}

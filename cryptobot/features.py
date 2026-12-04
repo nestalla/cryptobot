@@ -186,6 +186,20 @@ def add_cross_asset(f: pd.DataFrame, btc_f: pd.DataFrame, own_close: pd.Series, 
     return f
 
 
+def _asof(f: pd.DataFrame, other: pd.DataFrame, name: str) -> pd.DataFrame:
+    """merge_asof with matching datetime units; never lets an optional input break a run."""
+    try:
+        left = f.sort_index()
+        left.index = pd.DatetimeIndex(left.index).as_unit("ns")
+        right = other.sort_index()
+        right.index = pd.DatetimeIndex(right.index).tz_convert("UTC").as_unit("ns")
+        return pd.merge_asof(left, right, left_index=True, right_index=True, direction="backward")
+    except Exception as e:  # noqa: BLE001
+        import logging
+        logging.getLogger("cryptobot.features").warning("skipping %s features: %s", name, e)
+        return f
+
+
 def add_macro(f: pd.DataFrame, macro: pd.DataFrame, fng: pd.Series):
     """Daily data lagged one full day (FRED publishes with a delay)."""
     if macro is not None and len(macro):
@@ -197,11 +211,11 @@ def add_macro(f: pd.DataFrame, macro: pd.DataFrame, fng: pd.Series):
         if "ndx" in macro:
             m["ndx_chg_1d"] = macro["ndx"].pct_change(fill_method=None)
         m.index = m.index + pd.Timedelta(days=1, hours=23)  # usable from the end of the following day
-        f = pd.merge_asof(f.sort_index(), m.sort_index(), left_index=True, right_index=True, direction="backward")
+        f = _asof(f, m, "macro")
     if fng is not None and len(fng):
         g = pd.DataFrame({"fear_greed": fng, "fear_greed_chg_3d": fng.diff(3)})
         g.index = g.index + pd.Timedelta(days=1)  # daily value usable after the day ends
-        f = pd.merge_asof(f.sort_index(), g.sort_index(), left_index=True, right_index=True, direction="backward")
+        f = _asof(f, g, "fear & greed")
     return f
 
 
@@ -213,7 +227,7 @@ def add_mvrv(f: pd.DataFrame, mvrv: pd.Series | None):
     m["mvrv_chg_7d"] = mvrv.pct_change(7, fill_method=None)
     m["mvrv_vs_1y"] = mvrv / mvrv.rolling(365, min_periods=90).mean() - 1
     m.index = m.index + pd.Timedelta(days=1, hours=1)
-    return pd.merge_asof(f.sort_index(), m.sort_index(), left_index=True, right_index=True, direction="backward")
+    return _asof(f, m, "MVRV")
 
 
 def add_label(f: pd.DataFrame, close_by_close_time: pd.Series):
