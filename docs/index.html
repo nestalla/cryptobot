@@ -365,7 +365,7 @@ async function runNow() {
 
 
 // ---------- live candlestick charts (one per coin card; Coinbase public data, no key)
-const LC = { daily: {}, hourly: {}, loaded: {}, tf: { BTC: "H", XRP: "H" }, hover: {} };
+const LC = { long: {}, daily: {}, hourly: {}, loaded: {}, tf: { BTC: "H", XRP: "H" }, hover: {} };
 const TF_SHOW = { H: 168, D: 120, W: 104, M: 60 };
 const DAY = 864e5;
 
@@ -376,6 +376,7 @@ function liveBlock(coin) {
       <div><div class="lc-price" id="lcPrice-${coin}">—</div><div class="lc-sub" id="lcSub-${coin}"><span class="live-dot"></span>Live · Coinbase</div></div>
       <div class="seg" data-coin="${coin}">${["H", "D", "W", "M"].map(v => `<button data-v="${v}" class="${v === tf ? "on" : ""}">${{ H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" }[v]}</button>`).join("")}</div>
     </div>
+    <div class="ind" id="lcMa-${coin}"></div>
     <div class="lc-info" id="lcInfo-${coin}">Touch or hover a candle for details</div>
     <svg class="lcSvg" id="lcSvg-${coin}" role="img" aria-label="${coin} live candlestick chart"></svg>
     <div class="lc-info" id="lcOff-${coin}"></div>
@@ -436,8 +437,19 @@ function drawLive(coin) {
   const closes = all.map(x => x.c);
   const dma = ((FC && FC.coins[coin]) || {}).moving_averages || {};
   // 7 Days view: daily 50/100 MAs as flat lines (as before); other views: MAs of that timeframe
-  const m50 = tf === "H" ? closes.map(() => dma.ma50 ?? null) : sma(closes, 50);
-  const m100 = tf === "H" ? closes.map(() => dma.ma100 ?? null) : sma(closes, 100);
+  let m50, m100;
+  if (tf === "H") { m50 = closes.map(() => dma.ma50 ?? null); m100 = closes.map(() => dma.ma100 ?? null); }
+  else {
+    // merge long free history (older days) with Coinbase closes (recent days) so 50/100-week and -month MAs exist
+    const merged = new Map((LC.long[coin] || []).map(([d0, c]) => [Date.parse(d0 + "T00:00:00Z"), c]));
+    daily.forEach(x => merged.set(x.t, x.c));
+    const per = new Map();
+    [...merged.entries()].sort((a, b) => a[0] - b[0]).forEach(([t, c]) => per.set(periodStart(t, tf), c));
+    const keys = [...per.keys()], pcl = [...per.values()], a50 = sma(pcl, 50), a100 = sma(pcl, 100);
+    const idx = new Map(keys.map((k, i) => [k, i]));
+    m50 = all.map(b => idx.has(b.t) ? a50[idx.get(b.t)] : null);
+    m100 = all.map(b => idx.has(b.t) ? a100[idx.get(b.t)] : null);
+  }
   const n = Math.min(TF_SHOW[tf], all.length), off = all.length - n;
   const bars = all.slice(off), s50 = m50.slice(off), s100 = m100.slice(off);
   const W = Math.max(320, Math.round(svg.clientWidth || 360)), H = 330, L = 4, R = 74, T = 10, PB = 240, VB = 290, B = 310;
@@ -489,7 +501,12 @@ function drawLive(coin) {
   g += `<rect class="lcHit" x="${L}" y="${T}" width="${pw}" height="${B - T}" fill="transparent"/>`;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = g;
-  $("lcOff-" + coin).innerHTML = offChart.length ? "Outside this view: " + offChart.join(" · ") : "";
+  const lastI = bars.length - 1, maChip = (v, nm, col) => v == null ? `<span class="chip">${nm} —</span>` :
+    `<span class="chip" style="border-color:${col};color:${col}">${nm} ${money(v)} · price ${last >= v ? "+" : ""}${((last / v - 1) * 100).toFixed(1)}%${v > hi ? " ↑" : v < lo ? " ↓" : ""}</span>`;
+  const unit = { H: "day", D: "day", W: "week", M: "month" }[tf];
+  $("lcMa-" + coin).innerHTML = maChip(s50[lastI], `50-${unit} MA`, "#c084fc") + maChip(s100[lastI], `100-${unit} MA`, "#f472b6");
+  const offOther = offChart.filter(x => !/MA(50|100)/.test(x));
+  $("lcOff-" + coin).innerHTML = offOther.length ? "Outside this view: " + offOther.join(" · ") : "";
   const prev = all.length > 1 ? all[all.length - 2].c : last, ch = last / prev - 1;
   const tfWord = { H: "this hour", D: "today", W: "this week", M: "this month" }[tf];
   $("lcPrice-" + coin).innerHTML = `${money(last)} <span class="${ch >= 0 ? "ok" : "bad"}" style="font-size:14px">${ch >= 0 ? "+" : ""}${(ch * 100).toFixed(2)}% ${tfWord}</span>`;
@@ -531,6 +548,7 @@ $("cards").addEventListener("click", e => {
   drawLive(coin);
 });
 window.addEventListener("resize", () => drawLive());
+fetch("data/daily_history.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).then(j => { LC.long = j || {}; drawLive(); }).catch(() => {});
 Object.keys(PRODUCTS).forEach(loadLive);
 setInterval(liveTick, 10000);
 setInterval(() => Object.keys(PRODUCTS).forEach(loadLive), 5 * 60 * 1000);

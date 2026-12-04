@@ -241,6 +241,17 @@ def run():
     out["page_url"] = os.environ.get("PAGE_URL", "")
 
     config.SITE_DATA.mkdir(parents=True, exist_ok=True)
+    # long daily closes for the page's weekly/monthly moving averages
+    try:
+        long_hist = {}
+        for coin in config.COINS:
+            ph = ds.fetch_price_history(coin)
+            if len(ph):
+                long_hist[coin] = [[ts.strftime("%Y-%m-%d"), round(float(v), 6)] for ts, v in ph.items()]
+        if long_hist:
+            (config.SITE_DATA / "daily_history.json").write_text(json.dumps(long_hist, separators=(",", ":")))
+    except Exception as e:  # noqa: BLE001
+        log.warning("daily history not written: %s", e)
     hist.to_csv(HIST_PATH, index=False)
     (config.SITE_DATA / "forecasts.json").write_text(json.dumps(out, indent=2, default=_clean))
     log.info("Forecast written (%s run): %s", kind, notify.subject(out))
