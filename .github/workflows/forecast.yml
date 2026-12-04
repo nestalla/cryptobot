@@ -4,7 +4,12 @@ on:
   schedule:
     # 05:00 UTC = 1:00 PM Manila, 17:00 UTC = 1:00 AM Manila
     - cron: "0 5,17 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "manual = on-demand from the page (no email); scheduled = full run with email"
+        required: false
+        default: manual
 
 permissions:
   contents: write
@@ -42,6 +47,7 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          RUN_KIND: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.kind || 'manual' }}
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python -m cryptobot.run_forecast
 

@@ -13,6 +13,11 @@ def _rsi_state(v):
     return "oversold" if v < 30 else "overbought" if v > 70 else "weak" if v < 45 else "strong" if v > 55 else "neutral"
 
 
+def mvrv_zone(v):
+    return ("undervalued, below cost basis" if v < 1 else "fair" if v < 2.4
+            else "heated" if v < 3.5 else "overheated")
+
+
 def describe(name: str, v: float, push_up: bool) -> str | None:
     """One sentence for a feature value. Returns None if the value is missing."""
     if v is None or (isinstance(v, float) and np.isnan(v)):
@@ -60,6 +65,9 @@ def describe(name: str, v: float, push_up: bool) -> str | None:
         "ndx_chg_1d": lambda: f"Nasdaq 100 {_pct(v)} last session",
         "fear_greed": lambda: f"Fear & Greed at {v:.0f} ({'extreme fear' if v < 25 else 'fear' if v < 45 else 'extreme greed' if v > 75 else 'greed' if v > 55 else 'neutral'})",
         "fear_greed_chg_3d": lambda: f"Fear & Greed {'up' if v > 0 else 'down'} {abs(v):.0f} points in 3 days",
+        "mvrv": lambda: f"MVRV at {v:.2f} ({mvrv_zone(v)})",
+        "mvrv_chg_7d": lambda: f"MVRV {'up' if v > 0 else 'down'} {abs(v) * 100:.0f}% in 7 days",
+        "mvrv_vs_1y": lambda: f"MVRV {abs(v) * 100:.0f}% {'above' if v > 0 else 'below'} its 1-year average",
         "hour": lambda: "Typical move for this time of day",
         "dow": lambda: "Typical move for this day of the week",
         "weekend": lambda: "Weekend trading pattern",

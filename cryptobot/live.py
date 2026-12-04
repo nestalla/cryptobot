@@ -175,6 +175,7 @@ def display_zones(candles_start_idx: pd.DataFrame, price: float, extra_levels: l
 
 
 def log_live_row(row: dict):
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     path = config.DATA_DIR / "live_features.csv"
     df = pd.DataFrame([row])
     if path.exists():

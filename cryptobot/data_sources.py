@@ -239,6 +239,39 @@ def fetch_fear_greed() -> pd.Series:
         return pd.Series(dtype=float)
 
 
+# --------------------------------------------------------------------------- on-chain (MVRV)
+def fetch_mvrv(coin: str) -> pd.Series:
+    """Daily MVRV ratio (market cap / realized cap) from the free Coin Metrics community API.
+    Cached in data/mvrv_<coin>.csv; returns the cache if the API fails."""
+    path = config.DATA_DIR / f"mvrv_{coin}.csv"
+    url = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
+    params = {"assets": coin.lower(), "metrics": "CapMVRVCur", "frequency": "1d",
+              "start_time": "2021-01-01", "page_size": 10000}
+    vals = {}
+    try:
+        d = _get(url, params)
+        while True:
+            for row in d.get("data", []):
+                if row.get("CapMVRVCur") not in (None, ""):
+                    vals[pd.Timestamp(row["time"]).tz_convert("UTC").normalize()] = float(row["CapMVRVCur"])
+            nxt = d.get("next_page_url")
+            if not nxt:
+                break
+            d = _get(nxt)
+    except Exception as e:  # noqa: BLE001
+        log.warning("MVRV failed for %s: %s", coin, e)
+    if vals:
+        s = pd.Series(vals).sort_index()
+        config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        s.rename("mvrv").to_csv(path)
+        return s
+    if path.exists():
+        c = pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
+        c.index = pd.to_datetime(c.index, utc=True)
+        return c
+    return pd.Series(dtype=float)
+
+
 # --------------------------------------------------------------------------- calendar
 def fetch_calendar() -> list[dict]:
     """High-impact US releases this week: [{'title', 'time' (UTC Timestamp)}]."""

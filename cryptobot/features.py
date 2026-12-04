@@ -205,6 +205,17 @@ def add_macro(f: pd.DataFrame, macro: pd.DataFrame, fng: pd.Series):
     return f
 
 
+def add_mvrv(f: pd.DataFrame, mvrv: pd.Series | None):
+    """Daily MVRV, usable from the end of the following day (no look-ahead)."""
+    if mvrv is None or not len(mvrv):
+        return f
+    m = pd.DataFrame({"mvrv": mvrv})
+    m["mvrv_chg_7d"] = mvrv.pct_change(7, fill_method=None)
+    m["mvrv_vs_1y"] = mvrv / mvrv.rolling(365, min_periods=90).mean() - 1
+    m.index = m.index + pd.Timedelta(days=1, hours=1)
+    return pd.merge_asof(f.sort_index(), m.sort_index(), left_index=True, right_index=True, direction="backward")
+
+
 def add_label(f: pd.DataFrame, close_by_close_time: pd.Series):
     fut = close_by_close_time.shift(-H)
     f["future_ret"] = fut / close_by_close_time - 1
@@ -219,7 +230,8 @@ def model_columns(f: pd.DataFrame) -> list[str]:
     return [c for c in f.columns if c not in NON_FEATURES]
 
 
-def build(candles: dict[str, pd.DataFrame], macro: pd.DataFrame, fng: pd.Series) -> dict[str, pd.DataFrame]:
+def build(candles: dict[str, pd.DataFrame], macro: pd.DataFrame, fng: pd.Series,
+          mvrv: dict[str, pd.Series] | None = None) -> dict[str, pd.DataFrame]:
     """Returns {coin: feature frame with label} for every coin."""
     pf = {c: price_features(df) for c, df in candles.items()}
     closes = {c: df["close"].set_axis(df.index + pd.Timedelta(hours=1)) for c, df in candles.items()}
@@ -228,6 +240,7 @@ def build(candles: dict[str, pd.DataFrame], macro: pd.DataFrame, fng: pd.Series)
         if coin != "BTC" and "BTC" in pf:
             f = add_cross_asset(f, pf["BTC"], closes[coin], closes["BTC"])
         f = add_macro(f, macro, fng)
+        f = add_mvrv(f, (mvrv or {}).get(coin))
         f = add_label(f, closes[coin])
         out[coin] = f
     return out

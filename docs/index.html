@@ -9,23 +9,42 @@
   :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --ink:#e9ecf1; --mute:#8a93a3; --up:#22c55e; --down:#ef4444; --warn:#f59e0b; --accent:#60a5fa; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
-  header h1 { margin:0; font-size:22px; letter-spacing:.2px; }
+  main { max-width:820px; margin:0 auto; padding:20px 16px 48px; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  header h1 { margin:0; font-size:22px; }
   header .sub { color:var(--mute); font-size:13px; margin-top:2px; }
+  .actions { display:flex; gap:8px; flex-shrink:0; }
+  .btn { background:var(--accent); color:#0b1220; border:0; border-radius:10px; padding:9px 14px; font:600 14px/1 inherit; cursor:pointer; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .status { margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(96,165,250,.1); border:1px solid rgba(96,165,250,.35); font-size:13px; display:none; }
+  .status.err { background:rgba(239,68,68,.1); border-color:rgba(239,68,68,.4); }
+  .status a { color:var(--accent); }
+  .settings { margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; display:none; font-size:14px; }
+  .settings input { width:100%; margin:8px 0; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; }
+  .settings ol { padding-left:18px; color:var(--mute); margin:6px 0 10px; }
+  .settings a { color:var(--accent); }
   .banner { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); color:#fcd38a; padding:10px 12px; border-radius:10px; margin:14px 0 0; font-size:13px; }
   .cards { display:grid; gap:14px; margin-top:16px; }
-  @media (min-width:700px) { .cards { grid-template-columns:1fr 1fr; } }
+  @media (min-width:760px) { .cards { grid-template-columns:1fr 1fr; } }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
   .top { display:flex; justify-content:space-between; align-items:baseline; }
   .coin { font-weight:700; font-size:18px; }
   .price { color:var(--mute); font-size:13px; }
-  .call { font-size:34px; font-weight:800; margin:6px 0 0; letter-spacing:.5px; }
+  .call { font-size:34px; font-weight:800; margin:6px 0 0; }
   .call.UP { color:var(--up); } .call.DOWN { color:var(--down); }
-  .prob { font-size:14px; color:var(--mute); }
-  .meter { height:8px; border-radius:6px; background:linear-gradient(90deg,var(--down) 0%, #3a3f4b 50%, var(--up) 100%); position:relative; margin:10px 0 14px; opacity:.85; }
+  .prob { font-size:14px; color:var(--mute); font-weight:600; }
+  .meter { height:8px; border-radius:6px; background:linear-gradient(90deg,var(--down) 0%, #3a3f4b 50%, var(--up) 100%); position:relative; margin:10px 0 12px; opacity:.85; }
   .meter i { position:absolute; top:-4px; width:3px; height:16px; background:var(--ink); border-radius:2px; transform:translateX(-50%); }
+  .livebox { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:10px; }
+  .livebox .k { color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+  .livebox .v { font-weight:700; font-size:15px; }
+  .ind { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
+  .chip { font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ink); }
+  .chip.hot { border-color:rgba(239,68,68,.5); color:#fca5a5; } .chip.cold { border-color:rgba(34,197,94,.5); color:#86efac; }
+  svg.chart { width:100%; height:auto; display:block; margin:4px 0 2px; }
   h3 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute); margin:12px 0 6px; font-weight:600; }
-  ol { margin:0; padding-left:18px; } li { margin:3px 0; }
+  ol.why { margin:0; padding-left:18px; } ol.why li { margin:3px 0; }
   .lvl { display:flex; flex-wrap:wrap; column-gap:8px; font-size:14px; margin:4px 0; }
   .lvl b { min-width:84px; font-weight:600; }
   .lvl.res b { color:var(--down); } .lvl.sup b { color:var(--up); }
@@ -54,9 +73,32 @@
 <body>
 <main>
   <header>
-    <h1>CryptoBot</h1>
-    <div class="sub" id="when">Loading…</div>
+    <div>
+      <h1>CryptoBot</h1>
+      <div class="sub" id="when">Loading…</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="runBtn">Run now</button>
+      <button class="btn ghost" id="setBtn" aria-label="Settings">⚙</button>
+    </div>
   </header>
+
+  <div class="status" id="status"></div>
+
+  <div class="settings" id="settings">
+    <b>Connect the Run now button (one time)</b>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+      <li>Name: CryptoBot. Expiration: 1 year. Repository access: <b>Only select repositories → cryptobot</b>.</li>
+      <li>Permissions → Repository → <b>Actions: Read and write</b>. Nothing else.</li>
+      <li>Generate, copy the token, paste it below, Save.</li>
+    </ol>
+    The token is stored only in this browser on this device, never in the code.
+    <input id="tokenIn" type="password" placeholder="github_pat_…" autocomplete="off">
+    <button class="btn" id="saveTok">Save</button>
+    <button class="btn ghost" id="clearTok">Remove token</button>
+  </div>
+
   <div id="banner"></div>
   <div class="cards" id="cards"></div>
   <div class="strip" id="strip"></div>
@@ -73,17 +115,37 @@
   </section>
 
   <footer>
-    Forecasts run at 1:00 PM and 1:00 AM Manila time and look 12 hours ahead. All times are Manila time.<br>
+    Scheduled forecasts run at 1:00 PM and 1:00 AM Manila time and are emailed. Run now forecasts show here only.
+    All forecasts look 12 hours ahead and count in the hit rate. All times are Manila time.<br>
     Research tool only — not financial advice. Short-term crypto moves are mostly noise; watch the hit rate before trusting any call.
   </footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = v => v == null ? "—" : v >= 100 ? "$" + Math.round(v).toLocaleString() : "$" + v.toFixed(4);
+const money = v => v == null || isNaN(v) ? "—" : v >= 100 ? "$" + Math.round(v).toLocaleString() : "$" + (+v).toFixed(4);
 const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
 const zone = z => Math.abs(z.high / z.low - 1) < 0.0005 ? money(z.mid) : money(z.low) + "–" + money(z.high);
+const PRODUCTS = { BTC: "BTC-USD", XRP: "XRP-USD" };
+const OWNER = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : "nestalla";
+const REPO = location.pathname.split("/").filter(Boolean)[0] || "cryptobot";
+let FC = null, HIST = [], TAB = "BTC";
 
+// ---------- token storage (this browser only)
+const store = {
+  get() { try { return localStorage.getItem("cb_token") || ""; } catch { return ""; } },
+  set(v) { try { localStorage.setItem("cb_token", v); return true; } catch { return false; } },
+  del() { try { localStorage.removeItem("cb_token"); } catch {} },
+};
+
+function status(html, err) {
+  const el = $("status");
+  el.style.display = html ? "block" : "none";
+  el.className = "status" + (err ? " err" : "");
+  el.innerHTML = html || "";
+}
+
+// ---------- data
 function parseCSV(text) {
   const lines = text.trim().split(/\r?\n/); if (lines.length < 2) return [];
   const split = l => { const out = []; let cur = "", q = false;
@@ -93,15 +155,65 @@ function parseCSV(text) {
   return lines.slice(1).map(l => Object.fromEntries(split(l).map((v, i) => [head[i], v])));
 }
 
+async function loadData() {
+  const bust = "?t=" + Date.now();
+  const fc = await fetch("data/forecasts.json" + bust).then(r => r.json()).catch(() => null);
+  const csv = await fetch("data/history.csv" + bust).then(r => r.ok ? r.text() : "").catch(() => "");
+  return { fc, hist: parseCSV(csv) };
+}
+
+// ---------- chart
+function chart(coin, d) {
+  const pts = (d.chart || []).map(([t, v]) => [Date.parse(t), v]);
+  if (pts.length < 2) return "";
+  const W = 320, H = 130, L = 4, R = 54, T = 8, B = 16;
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  const zs = [d.resistance, d.support].filter(Boolean);
+  zs.forEach(z => { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); });
+  const pad = (hi - lo) * 0.06 || hi * 0.01; lo -= pad; hi += pad;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let ry = d.resistance ? Y(d.resistance.mid) + 4 : null, sy = d.support ? Y(d.support.mid) + 4 : null;
+  if (ry != null && sy != null && sy - ry < 12) { const m = (ry + sy) / 2; ry = m - 6; sy = m + 6; }
+  const band = (z, col, ly) => z ? `<rect x="${L}" width="${W - L - R}" y="${Y(z.high) - 1.5}" height="${Math.max(3, Y(z.low) - Y(z.high) + 3)}" fill="${col}" fill-opacity=".22"/>
+    <text x="${W - R + 4}" y="${ly}" font-size="10" fill="${col}">${money(z.mid)}</text>` : "";
+  const path = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+  const last = pts[pts.length - 1];
+  const col = d.call === "UP" ? "var(--up)" : "var(--down)";
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${coin} price, last 3 days, with resistance and support">
+    ${band(d.resistance, "#ef4444", ry)}${band(d.support, "#22c55e", sy)}
+    <path d="${path}" fill="none" stroke="#c9d1dc" stroke-width="1.4"/>
+    <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="${col}"/>
+    <text x="${L}" y="${H - 3}" font-size="10" fill="#8a93a3">3 days ago</text>
+    <text x="${W - R}" y="${H - 3}" font-size="10" fill="#8a93a3" text-anchor="end">forecast</text>
+  </svg>`;
+}
+
+// ---------- cards
+function rsiChip(label, v) {
+  if (v == null) return "";
+  const cls = v >= 70 ? "hot" : v <= 30 ? "cold" : "";
+  const word = v >= 70 ? "overbought" : v <= 30 ? "oversold" : "neutral";
+  return `<span class="chip ${cls}">${label} ${Math.round(v)} · ${word}</span>`;
+}
+
 function card(coin, d) {
   if (!d.call) return `<div class="card"><div class="coin">${coin}</div><div class="note">${esc((d.data_notes||[]).join("; "))}</div></div>`;
   const lv = (cls, name, z) => z ? `<div class="lvl ${cls}"><b>${name}</b>${zone(z)} <span>${esc(z.sources.join(", "))}</span></div>` : "";
-  const prev = d.previous ? `<div class="prev">Last call: ${d.previous.call} ${pct(d.previous.prob_call)} → went ${d.previous.actual} ${d.previous.move_pct.toFixed(2)}% <span class="${d.previous.correct ? "ok" : "bad"}">${d.previous.correct ? "✓" : "✗"}</span></div>` : "";
-  return `<div class="card">
-    <div class="top"><span class="coin">${coin}</span><span class="price">${money(d.price)}</span></div>
+  const prev = d.previous ? `<div class="prev">Last graded call: ${d.previous.call} ${pct(d.previous.prob_call)} → went ${d.previous.actual} ${d.previous.move_pct.toFixed(2)}% <span class="${d.previous.correct ? "ok" : "bad"}">${d.previous.correct ? "✓" : "✗"}</span></div>` : "";
+  const mv = d.mvrv != null ? `<span class="chip ${d.mvrv >= 3.5 ? "hot" : d.mvrv < 1 ? "cold" : ""}">MVRV ${d.mvrv.toFixed(2)} · ${esc(d.mvrv_zone)}</span>` : "";
+  return `<div class="card" data-coin="${coin}">
+    <div class="top"><span class="coin">${coin}</span><span class="price">at forecast ${money(d.price)}</span></div>
     <div class="call ${d.call}">${d.call} <span class="prob">${pct(d.prob_call)} · ${d.strength}</span></div>
     <div class="meter"><i style="left:${(d.prob_up * 100).toFixed(1)}%"></i></div>
-    <h3>Why</h3><ol>${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
+    <div class="livebox">
+      <div><div class="k">Live</div><div class="v" id="live-${coin}">…</div></div>
+      <div><div class="k">Since call</div><div class="v" id="move-${coin}">…</div></div>
+      <div><div class="k">Time left</div><div class="v" id="left-${coin}">…</div></div>
+    </div>
+    <div class="ind">${rsiChip("RSI 1h", d.rsi_1h)}${rsiChip("RSI 4h", d.rsi_4h)}${mv}</div>
+    ${chart(coin, d)}
+    <h3>Why</h3><ol class="why">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
     <h3>Liquidity</h3>${lv("res", "Resistance", d.resistance)}${lv("sup", "Support", d.support)}
     ${(d.risks||[]).length ? "<h3>Risk</h3>" + d.risks.map(r => `<div class="risk">${esc(r)}</div>`).join("") : ""}
     ${(d.data_notes||[]).length ? `<div class="note">${esc(d.data_notes.join(" · "))}</div>` : ""}
@@ -109,34 +221,131 @@ function card(coin, d) {
   </div>`;
 }
 
-let HIST = [], TAB = "BTC";
 function drawHist() {
   const rows = HIST.filter(r => r.coin === TAB).slice(-30).reverse();
-  $("hist").innerHTML = "<tr><th>Made</th><th>Call</th><th>Prob</th><th>Price</th><th>Result</th><th>Move</th></tr>" +
-    rows.map(r => `<tr><td>${esc(r.run_time_manila)}</td><td class="${r.call === "UP" ? "ok" : "bad"}">${r.call}</td>
-      <td>${pct(+r.prob_call)}</td><td>${money(+r.price)}</td>
-      <td>${r.status === "scored" ? (r.correct === "1" || r.correct === "1.0" ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>') + " " + r.actual : "pending"}</td>
+  const good = r => r.correct === "1" || r.correct === "1.0";
+  $("hist").innerHTML = "<tr><th>Made</th><th>Type</th><th>Call</th><th>Prob</th><th>Price</th><th>Result</th><th>Move</th></tr>" +
+    rows.map(r => `<tr><td>${esc(r.run_time_manila)}</td><td>${r.kind === "manual" ? "Run now" : "Scheduled"}</td>
+      <td class="${r.call === "UP" ? "ok" : "bad"}">${r.call}</td><td>${pct(+r.prob_call)}</td><td>${money(+r.price)}</td>
+      <td>${r.status === "scored" ? (good(r) ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>') + " " + r.actual : "pending"}</td>
       <td>${r.move_pct ? (+r.move_pct).toFixed(2) + "%" : ""}</td></tr>`).join("");
   $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === TAB));
 }
 
-(async () => {
-  const bust = "?t=" + Date.now();
-  const fc = await fetch("data/forecasts.json" + bust).then(r => r.json()).catch(() => null);
-  if (!fc) { $("when").textContent = "No forecast yet — the first run will appear here."; return; }
-  $("when").textContent = `Made ${fc.run_time_manila} · forecast for ${fc.target_time_manila} (Manila)`;
-  if (!fc.model_validated) $("banner").innerHTML = `<div class="banner">The model has not yet beaten the simple baselines in testing. Treat these calls as unproven.</div>`;
+function render() {
+  const fc = FC;
+  if (!fc) { $("when").textContent = "No forecast yet — tap Run now or wait for the next scheduled run."; return; }
+  $("when").textContent = `${fc.kind === "manual" ? "Run now" : "Scheduled"} · made ${fc.run_time_manila} · for ${fc.target_time_manila} (Manila)`;
+  $("banner").innerHTML = fc.model_validated ? "" : `<div class="banner">The model has not yet beaten the simple baselines in testing. Treat these calls as unproven.</div>`;
   $("cards").innerHTML = Object.entries(fc.coins).map(([c, d]) => card(c, d)).join("");
   $("strip").innerHTML = Object.entries(fc.coins).map(([c, d]) => { const s = d.scorecard || {};
     return `<div class="stat"><div class="k">${c} hit rate · 30 days</div><div class="v">${s.n_30d ? pct(s.hit_30d) : "—"}</div>
       <div class="s">${s.n ? `All time ${pct(s.hit)} of ${s.n} · always-UP ${pct(s.always_up_hit)}` : "No graded forecasts yet"}</div></div>`; }).join("");
   $("news").innerHTML = (fc.headlines || []).map(h => `<li><a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a>
     <span class="tag ${h.impact}">${h.impact}</span><span class="tag">${h.sentiment > 0 ? "+" : ""}${h.sentiment}</span> <span class="tag">${esc(h.time_manila)}</span></li>`).join("") || "<li class='note'>No headlines.</li>";
-  const csv = await fetch("data/history.csv" + bust).then(r => r.ok ? r.text() : "").catch(() => "");
-  HIST = parseCSV(csv);
   $("tabs").innerHTML = Object.keys(fc.coins).map(c => `<button data-c="${c}">${c}</button>`).join("");
-  $("tabs").onclick = e => { if (e.target.dataset.c) { TAB = e.target.dataset.c; drawHist(); } };
   drawHist();
+  tickLive();
+}
+
+// ---------- live tracker
+async function livePrice(coin) {
+  const p = PRODUCTS[coin];
+  try { const r = await fetch(`https://api.exchange.coinbase.com/products/${p}/ticker`); if (r.ok) return +(await r.json()).price; } catch {}
+  try { const r = await fetch(`https://api.coinbase.com/v2/prices/${p}/spot`); if (r.ok) return +(await r.json()).data.amount; } catch {}
+  return null;
+}
+
+async function tickLive() {
+  if (!FC) return;
+  for (const [coin, d] of Object.entries(FC.coins)) {
+    if (!d.call || !$("live-" + coin)) continue;
+    const px = await livePrice(coin);
+    if (px != null) {
+      const mv = px / d.price - 1, winning = (mv > 0) === (d.call === "UP");
+      $("live-" + coin).textContent = money(px);
+      $("move-" + coin).innerHTML = `<span class="${winning ? "ok" : "bad"}">${mv >= 0 ? "+" : ""}${(mv * 100).toFixed(2)}% ${winning ? "✓" : "✗"}</span>`;
+    } else { $("live-" + coin).textContent = "—"; $("move-" + coin).textContent = "—"; }
+  }
+  tickClock();
+}
+
+function tickClock() {
+  if (!FC) return;
+  for (const [coin, d] of Object.entries(FC.coins)) {
+    const el = $("left-" + coin); if (!el || !d.target_time_utc) continue;
+    const ms = Date.parse(d.target_time_utc) - Date.now();
+    el.textContent = ms <= 0 ? "grading…" : `${Math.floor(ms / 3.6e6)}h ${Math.floor(ms % 3.6e6 / 6e4)}m`;
+  }
+}
+
+// ---------- Run now
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const gh = (path, opts = {}) => fetch(API + path, { ...opts, headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + store.get(), ...(opts.headers || {}) } });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function runNow() {
+  if (!store.get()) { $("settings").style.display = "block"; status("Add your GitHub token once to use Run now (steps below)."); return; }
+  $("runBtn").disabled = true;
+  const started = Date.now();
+  try {
+    status("Starting a fresh forecast on GitHub…");
+    const r = await gh("/actions/workflows/forecast.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { kind: "manual" } }) });
+    if (r.status === 401 || r.status === 403) throw new Error("GitHub refused the token. Check it has Actions: Read and write on cryptobot, or create a new one (⚙).");
+    if (r.status !== 204) throw new Error(`GitHub returned ${r.status}.`);
+
+    let run = null;
+    for (let i = 0; i < 90; i++) {            // up to ~15 min
+      await sleep(10000);
+      const list = await gh("/actions/workflows/forecast.yml/runs?per_page=5").then(x => x.json()).catch(() => null);
+      run = (list?.workflow_runs || []).find(w => Date.parse(w.created_at) >= started - 60000) || run;
+      const secs = Math.round((Date.now() - started) / 1000);
+      if (!run) { status(`Waiting for GitHub to start the run… ${secs}s`); continue; }
+      if (run.status !== "completed") {
+        status(`Running: fetching prices, news and scoring the model… ${secs}s · <a href="${run.html_url}" target="_blank" rel="noopener">watch on GitHub</a>${run.status === "queued" ? " (queued behind another run)" : ""}`);
+        continue;
+      }
+      if (run.conclusion !== "success") throw new Error(`The run ended with "${run.conclusion}". <a href="${run.html_url}" target="_blank" rel="noopener">Open the log</a>`);
+      break;
+    }
+    if (!run || run.status !== "completed") throw new Error("The run is taking longer than usual. It will appear here when it finishes.");
+
+    for (let i = 0; i < 24; i++) {            // wait for GitHub Pages to publish (~1 min)
+      status(`Done. Publishing the new forecast… ${Math.round((Date.now() - started) / 1000)}s`);
+      const { fc, hist } = await loadData();
+      if (fc && Date.parse(fc.generated_utc) >= started - 60000) {
+        FC = fc; HIST = hist; render();
+        status(`New forecast ready (${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}).`);
+        setTimeout(() => status(""), 8000);
+        return;
+      }
+      await sleep(10000);
+    }
+    throw new Error("The run finished but the page hasn't updated yet. Reload in a minute.");
+  } catch (e) {
+    status(e.message, true);
+  } finally {
+    $("runBtn").disabled = false;
+  }
+}
+
+// ---------- wire up
+$("runBtn").onclick = runNow;
+$("setBtn").onclick = () => { const s = $("settings"); s.style.display = s.style.display === "block" ? "none" : "block"; };
+$("saveTok").onclick = () => {
+  const v = $("tokenIn").value.trim();
+  if (!v) return;
+  status(store.set(v) ? "Token saved in this browser. Tap Run now." : "This browser blocked saving the token.", !store.get());
+  $("tokenIn").value = ""; $("settings").style.display = "none";
+};
+$("clearTok").onclick = () => { store.del(); status("Token removed from this browser."); };
+$("tabs").onclick = e => { if (e.target.dataset.c) { TAB = e.target.dataset.c; drawHist(); } };
+
+(async () => {
+  const { fc, hist } = await loadData();
+  FC = fc; HIST = hist; render();
+  setInterval(tickLive, 30000);
+  setInterval(tickClock, 30000);
 })();
 </script>
 </body>

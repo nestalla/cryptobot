@@ -17,6 +17,7 @@ and emails each forecast.
 | Funding, open interest, long/short | OKX, Bybit fallback |
 | Macro (10y yield, dollar, Nasdaq 100) | FRED (free API key) |
 | Fear & Greed | alternative.me |
+| MVRV (on-chain) | Coin Metrics community API |
 | US economic calendar | faireconomy.media weekly feed |
 | News | CoinDesk, Cointelegraph, The Block, Decrypt RSS, scored by FinBERT |
 
@@ -43,6 +44,16 @@ and emails each forecast.
    Check the log for the line `walk-forward hit … PASSED` or `did NOT beat baselines`.
 
 After that it runs on its own twice a day, and retrains on the 1st of each month.
+
+## Run now (on-demand forecasts)
+
+Tap **Run now** on the page for a fresh forecast at any time (about 3–4 minutes). One-time setup:
+tap ⚙ and follow the steps to create a fine-grained GitHub token limited to this repo with
+**Actions: Read and write**. The token is saved only in that browser. On-demand runs are not
+emailed, are marked "Run now" in the history, and count in the hit rate.
+
+The page also shows the live price every 30 seconds, the move since the forecast and whether the
+call is currently winning, time left, RSI 1h/4h, MVRV, and a 3-day chart with the liquidity zones.
 
 ## How it works
 

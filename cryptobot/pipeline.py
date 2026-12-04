@@ -32,5 +32,6 @@ def load_all(now=None):
         candles[coin] = c
     macro = load_macro()
     fng = ds.fetch_fear_greed()
-    feats = features.build(candles, macro, fng)
+    mvrv = {coin: ds.fetch_mvrv(coin) for coin in config.COINS}
+    feats = features.build(candles, macro, fng, mvrv)
     return candles, feats

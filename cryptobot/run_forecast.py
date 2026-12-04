@@ -17,7 +17,7 @@ from . import config, data_sources as ds, explain, live, model, notify, pipeline
 log = logging.getLogger("cryptobot.run")
 HIST_PATH = config.SITE_DATA / "history.csv"
 HIST_COLS = ["run_time_utc", "run_time_manila", "coin", "price", "prob_up", "call", "prob_call", "strength",
-             "target_time_utc", "target_price", "actual", "correct", "move_pct", "status", "model_validated"]
+             "target_time_utc", "target_price", "actual", "correct", "move_pct", "status", "model_validated", "kind"]
 
 
 def manila(ts: pd.Timestamp, short=False) -> str:
@@ -37,7 +37,7 @@ def _clean(v):
 def load_history() -> pd.DataFrame:
     if HIST_PATH.exists():
         h = pd.read_csv(HIST_PATH).reindex(columns=HIST_COLS)
-        return h.astype({"actual": object, "status": object, "call": object, "strength": object})
+        return h.astype({"actual": object, "status": object, "call": object, "strength": object, "kind": object})
     return pd.DataFrame(columns=HIST_COLS)
 
 
@@ -76,6 +76,7 @@ def scorecard(hist: pd.DataFrame, coin: str, now: pd.Timestamp) -> dict:
 # --------------------------------------------------------------------------- main
 def run():
     now = datetime.now(timezone.utc)
+    kind = os.environ.get("RUN_KIND", "scheduled")
     candles, feats = pipeline.load_all(now)
 
     if any(model.load(c) is None for c in config.COINS):
@@ -89,7 +90,7 @@ def run():
     events = ds.fetch_calendar()
 
     hist = grade(load_history(), candles)
-    out = {"generated_utc": now.isoformat(timespec="seconds"), "coins": {}, "headlines": []}
+    out = {"generated_utc": now.isoformat(timespec="seconds"), "kind": kind, "coins": {}, "headlines": []}
     run_t = None
 
     for coin in config.COINS:
@@ -149,6 +150,13 @@ def run():
             "risks": risks,
             "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
             "model_validated": validated,
+            "rsi_1h": _clean(f.at[t, "rsi14"]),
+            "rsi_4h": _clean(f.at[t, "rsi14_4h"]),
+            "mvrv": _clean(f.at[t, "mvrv"]) if "mvrv" in f else None,
+            "mvrv_zone": explain.mvrv_zone(f.at[t, "mvrv"]) if "mvrv" in f and pd.notna(f.at[t, "mvrv"]) else None,
+            "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
+            "chart": [[ts.isoformat(), round(float(v), 6)] for ts, v in
+                      c["close"].tail(72).set_axis(c.index[-72:] + pd.Timedelta(hours=1)).items()],
         })
 
         prev = hist[(hist["coin"] == coin) & (hist["status"] == "scored")].tail(1)
@@ -160,7 +168,7 @@ def run():
         new = {"run_time_utc": t.isoformat(), "run_time_manila": manila(t), "coin": coin, "price": price,
                "prob_up": round(p, 4), "call": d["call"], "prob_call": d["prob_call"], "strength": d["strength"],
                "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
-               "status": "pending", "model_validated": int(validated)}
+               "status": "pending", "model_validated": int(validated), "kind": kind}
         hist = hist[~((hist["coin"] == coin) & (hist["run_time_utc"] == new["run_time_utc"]))]  # reruns replace
         hist = pd.concat([hist, pd.DataFrame([new])], ignore_index=True)
 
@@ -181,8 +189,11 @@ def run():
     config.SITE_DATA.mkdir(parents=True, exist_ok=True)
     hist.to_csv(HIST_PATH, index=False)
     (config.SITE_DATA / "forecasts.json").write_text(json.dumps(out, indent=2, default=_clean))
-    log.info("Forecast written: %s", notify.subject(out))
-    notify.send(out)
+    log.info("Forecast written (%s run): %s", kind, notify.subject(out))
+    if kind == "scheduled":
+        notify.send(out)
+    else:
+        log.info("On-demand run: no email")
     return out
 
 

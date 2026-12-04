@@ -53,6 +53,15 @@ def body_html(fc: dict) -> str:
         if d.get("support"):
             s = d["support"]
             out.append(f"<div>Support: {_zone(s)} ({e(', '.join(s['sources']))})</div>")
+        ind = []
+        if d.get("rsi_1h") is not None:
+            ind.append(f"RSI 1h {d['rsi_1h']:.0f}")
+        if d.get("rsi_4h") is not None:
+            ind.append(f"RSI 4h {d['rsi_4h']:.0f}")
+        if d.get("mvrv"):
+            ind.append(f"MVRV {d['mvrv']:.2f} ({e(d.get('mvrv_zone') or '')})")
+        if ind:
+            out.append(f"<div>{' · '.join(ind)}</div>")
         for rk in d.get("risks", []):
             out.append(f"<div style='color:#b35c00'>Risk: {e(rk)}</div>")
         pv = d.get("previous")
