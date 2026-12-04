@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-04T19:27:35+00:00",
+  "generated_utc": "2026-12-04T19:35:30+00:00",
   "kind": "manual",
   "coins": {
     "BTC": {
@@ -16,65 +16,65 @@
         "Support zone 8.0% below price: supports UP"
       ],
       "resistance": {
-        "low": 49468.5600875,
-        "high": 49713.15123750001,
-        "mid": 49590.8556625,
-        "dist_pct": 1.374999999999993,
-        "strength": 1,
+        "low": 50000.0,
+        "high": 50001.0,
+        "mid": 50000.5,
+        "dist_pct": 2.2124062951582646,
+        "strength": 2,
         "sources": [
-          "sell wall"
+          "round number",
+          "swing low"
         ]
       },
       "support": {
-        "low": 48001.0131875,
-        "high": 48123.308762500004,
-        "mid": 48062.160975000006,
-        "dist_pct": -1.749999999999996,
+        "low": 45000.0,
+        "high": 45000.0,
+        "mid": 45000.0,
+        "dist_pct": -8.009754236815192,
         "strength": 1,
         "sources": [
-          "buy wall"
+          "round number"
         ]
       },
       "resistances": [
         {
-          "low": 49468.5600875,
-          "high": 49713.15123750001,
-          "mid": 49590.8556625,
-          "dist_pct": 1.374999999999993,
-          "strength": 1,
+          "low": 50000.0,
+          "high": 50001.0,
+          "mid": 50000.5,
+          "dist_pct": 2.2124062951582646,
+          "strength": 2,
           "sources": [
-            "sell wall"
+            "round number",
+            "swing low"
           ]
         },
         {
-          "low": 49835.446812500006,
-          "high": 50001.0,
-          "mid": 49948.547300000006,
-          "dist_pct": 2.1062031475791443,
-          "strength": 3,
+          "low": 50730.05,
+          "high": 50895.57,
+          "mid": 50812.81,
+          "dist_pct": 3.872952884844749,
+          "strength": 1,
           "sources": [
-            "round number",
-            "sell wall",
             "swing low"
           ]
         }
       ],
       "supports": [
         {
-          "low": 48001.0131875,
-          "high": 48123.308762500004,
-          "mid": 48062.160975000006,
-          "dist_pct": -1.749999999999996,
-          "strength": 1,
-          "sources": [
-            "buy wall"
-          ]
-        },
-        {
           "low": 45000.0,
           "high": 45000.0,
           "mid": 45000.0,
           "dist_pct": -8.009754236815192,
+          "strength": 1,
+          "sources": [
+            "round number"
+          ]
+        },
+        {
+          "low": 40000.0,
+          "high": 40000.0,
+          "mid": 40000.0,
+          "dist_pct": -18.23089265494684,
           "strength": 1,
           "sources": [
             "round number"
@@ -90,19 +90,41 @@
         "ma100_move_pct": 55.82634183616211,
         "trend": "50-day below 100-day (downtrend)"
       },
+      "liquidity": {
+        "upper": {
+          "low": 49223.96893750001,
+          "high": 49346.264512500005,
+          "mid": 49285.11672500001,
+          "dist_pct": 0.7500000000000062,
+          "strength": 1,
+          "sources": [
+            "sell wall"
+          ]
+        },
+        "lower": {
+          "low": 48857.082212500005,
+          "high": 48857.082212500005,
+          "mid": 48857.082212500005,
+          "dist_pct": -0.12499999999999734,
+          "strength": 1,
+          "sources": [
+            "buy wall"
+          ]
+        }
+      },
       "risks": [
         "High-impact news: Bitcoin ETFs shed $716 million as volume spikes amid \u2018largest capitulation day ever\u2019",
         "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision"
       ],
       "live": {
-        "book_bid_usd_2pct": 57706720.803368,
-        "book_ask_usd_2pct": 32023570.208547,
-        "book_imbalance_2pct": 0.286226,
-        "bid_wall_dist_pct": -1.625,
-        "bid_wall_usd": 8694975.501153,
-        "ask_wall_dist_pct": 1.125,
-        "ask_wall_usd": 7910230.14327,
-        "wall_ratio": 1.099206,
+        "book_bid_usd_2pct": 54802962.9474,
+        "book_ask_usd_2pct": 35701351.605602,
+        "book_imbalance_2pct": 0.211057,
+        "bid_wall_dist_pct": -0.125,
+        "bid_wall_usd": 8113002.280126,
+        "ask_wall_dist_pct": 0.625,
+        "ask_wall_usd": 10239439.554805,
+        "wall_ratio": 0.792329,
         "liq_long_dist_pct": -1.01344,
         "liq_short_dist_pct": 7.251058,
         "news_count": 41,
@@ -114,7 +136,7 @@
         "funding_rate": 0.0001,
         "oi_usd": 2829011981.7154,
         "oi_change_24h": -0.035506,
-        "long_short_ratio": 3.64
+        "long_short_ratio": 3.66
       },
       "model_validated": false,
       "volume": {
@@ -827,66 +849,67 @@
         "MVRV at 0.61 (undervalued, below cost basis): supports DOWN"
       ],
       "resistance": {
-        "low": 0.7826612500000001,
-        "high": 0.78655025,
-        "mid": 0.78460575,
-        "dist_pct": 0.8750000000000036,
+        "low": 0.8,
+        "high": 0.8,
+        "mid": 0.8,
+        "dist_pct": 2.8542041655952755,
         "strength": 1,
         "sources": [
-          "sell wall"
+          "round number"
         ]
       },
       "support": {
-        "low": 0.7728449999999999,
-        "high": 0.7728449999999999,
-        "mid": 0.7728449999999999,
-        "dist_pct": -0.6370532270506768,
+        "low": 0.75,
+        "high": 0.75,
+        "mid": 0.75,
+        "dist_pct": -3.574183594754443,
         "strength": 1,
         "sources": [
-          "long liquidations"
+          "round number"
         ]
       },
       "resistances": [
         {
-          "low": 0.7826612500000001,
-          "high": 0.78655025,
-          "mid": 0.78460575,
-          "dist_pct": 0.8750000000000036,
+          "low": 0.8,
+          "high": 0.8,
+          "mid": 0.8,
+          "dist_pct": 2.8542041655952755,
           "strength": 1,
           "sources": [
-            "sell wall"
+            "round number"
           ]
         },
         {
-          "low": 0.78849475,
-          "high": 0.78849475,
-          "mid": 0.78849475,
-          "dist_pct": 1.374999999999993,
-          "strength": 1,
+          "low": 0.8334,
+          "high": 0.8346,
+          "mid": 0.8340000000000001,
+          "dist_pct": 7.225507842633072,
+          "strength": 2,
           "sources": [
-            "sell wall"
+            "swing high",
+            "swing low"
           ]
         }
       ],
       "supports": [
         {
-          "low": 0.7728449999999999,
-          "high": 0.7728449999999999,
-          "mid": 0.7728449999999999,
-          "dist_pct": -0.6370532270506768,
+          "low": 0.75,
+          "high": 0.75,
+          "mid": 0.75,
+          "dist_pct": -3.574183594754443,
           "strength": 1,
           "sources": [
-            "long liquidations"
+            "round number"
           ]
         },
         {
-          "low": 0.766175,
-          "high": 0.766175,
-          "mid": 0.766175,
-          "dist_pct": -1.4946001542813003,
+          "low": 0.7,
+          "high": 0.7,
+          "mid": 0.7,
+          "dist_pct": -10.00257135510415,
           "strength": 1,
           "sources": [
-            "long liquidations"
+            "round number"
           ]
         }
       ],
@@ -899,19 +922,41 @@
         "ma100_move_pct": 63.27732064798144,
         "trend": "50-day below 100-day (downtrend)"
       },
+      "liquidity": {
+        "upper": {
+          "low": 0.78071675,
+          "high": 0.7826612500000001,
+          "mid": 0.7816890000000001,
+          "dist_pct": 0.5000000000000115,
+          "strength": 1,
+          "sources": [
+            "sell wall"
+          ]
+        },
+        "lower": {
+          "low": 0.77488325,
+          "high": 0.77682775,
+          "mid": 0.7758555,
+          "dist_pct": -0.2500000000000058,
+          "strength": 1,
+          "sources": [
+            "buy wall"
+          ]
+        }
+      },
       "risks": [
         "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision",
         "High-impact news: Ripple CEO says firm \u2018moving faster\u2019 to make XRP \u2018quantum-safe\u2019 as crypto scrambles to upgrade security"
       ],
       "live": {
-        "book_bid_usd_2pct": 11515567.382756,
-        "book_ask_usd_2pct": 4196599.185628,
-        "book_imbalance_2pct": 0.465815,
-        "bid_wall_dist_pct": -2.375,
-        "bid_wall_usd": 1623166.388335,
-        "ask_wall_dist_pct": 0.625,
-        "ask_wall_usd": 389923.281631,
-        "wall_ratio": 4.162784,
+        "book_bid_usd_2pct": 11743819.75253,
+        "book_ask_usd_2pct": 4200459.013526,
+        "book_imbalance_2pct": 0.473108,
+        "bid_wall_dist_pct": -0.125,
+        "bid_wall_usd": 1958138.821582,
+        "ask_wall_dist_pct": 0.375,
+        "ask_wall_usd": 1701647.806493,
+        "wall_ratio": 1.150731,
         "liq_long_dist_pct": -0.637053,
         "liq_short_dist_pct": 10.667567,
         "news_count": 21,
@@ -921,10 +966,10 @@
         "xrp_legal_etf_flag": 1,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": 3.2e-05,
+        "funding_rate": 3.6e-05,
         "oi_usd": 83038790.877,
         "oi_change_24h": 0.011679,
-        "long_short_ratio": 3.33
+        "long_short_ratio": 3.32
       },
       "model_validated": false,
       "volume": {
