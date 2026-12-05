@@ -1,25 +1,25 @@
 {
-  "generated_utc": "2026-12-05T14:05:38+00:00",
+  "generated_utc": "2026-12-05T22:57:39+00:00",
   "kind": "scheduled",
   "coins": {
     "BTC": {
       "data_notes": [],
-      "price": 42200.82,
-      "run_time_utc": "2026-12-05T14:00:00+00:00",
-      "prob_up": 0.5117,
+      "price": 43602.64,
+      "run_time_utc": "2026-12-05T22:00:00+00:00",
+      "prob_up": 0.5141,
       "call": "UP",
-      "prob_call": 0.5117,
+      "prob_call": 0.5141,
       "strength": "weak",
       "reasons": [
-        "Last 24 hours -18.5%: supports UP",
-        "Volatility high (ATR 3.62% per hour): supports UP",
-        "MVRV down 23.1% in 7 days: supports UP"
+        "Last 24 hours -9.1%: supports UP",
+        "Support zone 4.4% below price: supports UP",
+        "Volatility high (ATR 3.16% per hour): supports UP"
       ],
       "resistance": {
-        "low": 44704.78108333334,
-        "high": 44704.78108333334,
-        "mid": 44704.78108333334,
-        "dist_pct": 5.933441775144055,
+        "low": 43874.38630555556,
+        "high": 43874.38630555556,
+        "mid": 43874.38630555556,
+        "dist_pct": 0.6232336059366128,
         "strength": 1,
         "sources": [
           "high-volume zone"
@@ -29,7 +29,7 @@
         "low": 41679.0,
         "high": 41679.0,
         "mid": 41679.0,
-        "dist_pct": -1.2365162572670396,
+        "dist_pct": -4.411751215064042,
         "strength": 1,
         "sources": [
           "swing low"
@@ -37,23 +37,23 @@
       },
       "resistances": [
         {
-          "low": 44704.78108333334,
-          "high": 44704.78108333334,
-          "mid": 44704.78108333334,
-          "dist_pct": 5.933441775144055,
+          "low": 43874.38630555556,
+          "high": 43874.38630555556,
+          "mid": 43874.38630555556,
+          "dist_pct": 0.6232336059366128,
           "strength": 1,
           "sources": [
             "high-volume zone"
           ]
         },
         {
-          "low": 45000.0,
-          "high": 45000.0,
-          "mid": 45000.0,
-          "dist_pct": 6.632999074425561,
+          "low": 44445.65858333334,
+          "high": 44445.65858333334,
+          "mid": 44445.65858333334,
+          "dist_pct": 1.9334117918853977,
           "strength": 1,
           "sources": [
-            "round number"
+            "high-volume zone"
           ]
         }
       ],
@@ -62,129 +62,100 @@
           "low": 41679.0,
           "high": 41679.0,
           "mid": 41679.0,
-          "dist_pct": -1.2365162572670396,
+          "dist_pct": -4.411751215064042,
           "strength": 1,
           "sources": [
             "swing low"
           ]
         },
         {
-          "low": 40000.0,
-          "high": 40000.0,
-          "mid": 40000.0,
-          "dist_pct": -5.215111933843941,
+          "low": 40810.66,
+          "high": 40810.66,
+          "mid": 40810.66,
+          "dist_pct": -6.403236134325807,
           "strength": 1,
           "sources": [
-            "round number"
+            "swing low"
           ]
         }
       ],
       "moving_averages": {
         "ma50": 70575.543,
-        "ma50_dist_pct": -40.20475336619089,
-        "ma50_move_pct": 67.23737358657962,
+        "ma50_dist_pct": -38.21848455349469,
+        "ma50_move_pct": 61.86071072760733,
         "ma100": 75900.0033,
-        "ma100_dist_pct": -44.399449057731466,
-        "ma100_move_pct": 79.85433292528438,
+        "ma100_dist_pct": -42.55251896675477,
+        "ma100_move_pct": 74.07203623450323,
         "trend": "50-day below 100-day (downtrend)"
       },
       "liquidity": {
         "upper": {
-          "low": 42253.571025,
-          "high": 42359.07307499999,
-          "mid": 42306.322049999995,
-          "dist_pct": 0.24999999999999467,
+          "low": 44311.18290000001,
+          "high": 44311.18290000001,
+          "mid": 44311.18290000001,
+          "dist_pct": 1.6250000000000098,
           "strength": 1,
           "sources": [
             "sell wall"
           ]
         },
         "lower": {
-          "low": 42148.068975,
-          "high": 42148.068975,
-          "mid": 42148.068975,
-          "dist_pct": -0.12499999999999734,
+          "low": 43003.1037,
+          "high": 43003.1037,
+          "mid": 43003.1037,
+          "dist_pct": -1.375000000000004,
           "strength": 1,
           "sources": [
             "buy wall"
           ]
         }
       },
-      "risks": [],
+      "risks": [
+        "High-impact news: FinCEN delays U.S. transfer ban on crypto exchange MEXC over money laundering concerns",
+        "High-impact news: Binance announces post-quantum upgrade for blockchain security"
+      ],
       "live": {
-        "book_bid_usd_2pct": 22504443.247215,
-        "book_ask_usd_2pct": 15166425.182459,
-        "book_imbalance_2pct": 0.194793,
-        "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 5389379.309227,
-        "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 1273618.363089,
-        "wall_ratio": 4.23155,
-        "liq_long_dist_pct": -0.503976,
-        "liq_short_dist_pct": 5.714526,
-        "news_count": 7,
-        "news_sentiment": -0.05103,
-        "news_high_impact": 0,
-        "news_coin_specific": 4,
+        "book_bid_usd_2pct": 11999377.768853,
+        "book_ask_usd_2pct": 21910297.581333,
+        "book_imbalance_2pct": -0.292274,
+        "bid_wall_dist_pct": -1.375,
+        "bid_wall_usd": 6376990.422228,
+        "ask_wall_dist_pct": 1.625,
+        "ask_wall_usd": 3924617.496942,
+        "wall_ratio": 1.624869,
+        "liq_long_dist_pct": -0.155895,
+        "liq_short_dist_pct": 2.216228,
+        "news_count": 11,
+        "news_sentiment": 0.015137,
+        "news_high_impact": 5,
+        "news_coin_specific": 3,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": 1.9e-05,
-        "oi_usd": 2207953680.2987,
-        "oi_change_24h": -0.229013,
-        "long_short_ratio": 2.54
+        "funding_rate": 1e-05,
+        "oi_usd": 2233311647.7224,
+        "oi_change_24h": -0.194289,
+        "long_short_ratio": 2.55
       },
       "model_validated": false,
       "volume": {
-        "last_hour_usd": 161543700.24209878,
-        "last_24h_usd": 4132849652.5561876,
-        "high_24h_usd": 4132849652.5561876,
-        "high_24h_end": "Dec 5, 10 PM",
-        "low_24h_usd": 287513518.09347194,
-        "low_24h_end": "Nov 29, 10 PM",
+        "last_hour_usd": 56200873.35879004,
+        "last_24h_usd": 3477355584.187282,
+        "high_24h_usd": 3819539570.810694,
+        "high_24h_end": "Dec 4, 6 AM",
+        "low_24h_usd": 374210434.8953247,
+        "low_24h_end": "Nov 30, 6 AM",
         "high_hour_usd": 498135809.88832366,
         "high_hour_at": "Dec 5, 8 AM",
         "low_hour_usd": 4210645.483091016,
         "low_hour_at": "Nov 29, 4 PM",
-        "vs_7d_avg_day": 1.4903661912207053
+        "vs_7d_avg_day": 0.9635013391061815
       },
-      "rsi_1h": 28.196893,
-      "rsi_4h": 31.294078,
+      "rsi_1h": 42.675569,
+      "rsi_4h": 36.496769,
       "mvrv": 0.867637,
       "mvrv_zone": "undervalued, below cost basis",
-      "target_time_utc": "2026-12-06T02:00:00+00:00",
+      "target_time_utc": "2026-12-06T10:00:00+00:00",
       "chart": [
-        [
-          "2026-11-28T15:00:00+00:00",
-          59263.43
-        ],
-        [
-          "2026-11-28T16:00:00+00:00",
-          59446.4
-        ],
-        [
-          "2026-11-28T17:00:00+00:00",
-          59532.24
-        ],
-        [
-          "2026-11-28T18:00:00+00:00",
-          59342.94
-        ],
-        [
-          "2026-11-28T19:00:00+00:00",
-          59428.31
-        ],
-        [
-          "2026-11-28T20:00:00+00:00",
-          59292.03
-        ],
-        [
-          "2026-11-28T21:00:00+00:00",
-          59257.56
-        ],
-        [
-          "2026-11-28T22:00:00+00:00",
-          59239.51
-        ],
         [
           "2026-11-28T23:00:00+00:00",
           59362.49
@@ -824,6 +795,38 @@
         [
           "2026-12-05T14:00:00+00:00",
           42200.82
+        ],
+        [
+          "2026-12-05T15:00:00+00:00",
+          42884.46
+        ],
+        [
+          "2026-12-05T16:00:00+00:00",
+          42209.26
+        ],
+        [
+          "2026-12-05T17:00:00+00:00",
+          43292.81
+        ],
+        [
+          "2026-12-05T18:00:00+00:00",
+          44344.19
+        ],
+        [
+          "2026-12-05T19:00:00+00:00",
+          43516.65
+        ],
+        [
+          "2026-12-05T20:00:00+00:00",
+          43142.42
+        ],
+        [
+          "2026-12-05T21:00:00+00:00",
+          43165.47
+        ],
+        [
+          "2026-12-05T22:00:00+00:00",
+          43602.64
         ]
       ],
       "previous": {
@@ -843,32 +846,32 @@
     },
     "XRP": {
       "data_notes": [],
-      "price": 0.725,
-      "run_time_utc": "2026-12-05T14:00:00+00:00",
-      "prob_up": 0.5583,
+      "price": 0.7412,
+      "run_time_utc": "2026-12-05T22:00:00+00:00",
+      "prob_up": 0.5321,
       "call": "UP",
-      "prob_call": 0.5583,
-      "strength": "moderate",
+      "prob_call": 0.5321,
+      "strength": "weak",
       "reasons": [
-        "Price 23.1% below the 30-day busiest price: supports UP",
-        "Price 17.8% below the 200-hour average: supports UP",
-        "24.7% below the 7-day high: supports UP"
+        "Price 22.8% below the 30-day busiest price: supports UP",
+        "Price 14.8% below the 200-hour average: supports UP",
+        "23.0% below the 7-day high: supports UP"
       ],
       "resistance": {
         "low": 0.7500000000000001,
         "high": 0.7500000000000001,
         "mid": 0.7500000000000001,
-        "dist_pct": 3.4482758620689946,
+        "dist_pct": 1.1872638963842608,
         "strength": 1,
         "sources": [
           "round number"
         ]
       },
       "support": {
-        "low": 0.7129508333333333,
-        "high": 0.7129508333333333,
-        "mid": 0.7129508333333333,
-        "dist_pct": -1.66195402298851,
+        "low": 0.7379538888888888,
+        "high": 0.7379538888888888,
+        "mid": 0.7379538888888888,
+        "dist_pct": -0.43795346884931696,
         "strength": 1,
         "sources": [
           "high-volume zone"
@@ -879,59 +882,59 @@
           "low": 0.7500000000000001,
           "high": 0.7500000000000001,
           "mid": 0.7500000000000001,
-          "dist_pct": 3.4482758620689946,
+          "dist_pct": 1.1872638963842608,
           "strength": 1,
           "sources": [
             "round number"
           ]
         },
         {
-          "low": 0.8,
-          "high": 0.8,
-          "mid": 0.8,
-          "dist_pct": 10.344827586206895,
+          "low": 0.7629,
+          "high": 0.7629,
+          "mid": 0.7629,
+          "dist_pct": 2.927684835402067,
           "strength": 1,
           "sources": [
-            "round number"
+            "swing high"
           ]
         }
       ],
       "supports": [
         {
-          "low": 0.7129508333333333,
-          "high": 0.7129508333333333,
-          "mid": 0.7129508333333333,
-          "dist_pct": -1.66195402298851,
+          "low": 0.7379538888888888,
+          "high": 0.7379538888888888,
+          "mid": 0.7379538888888888,
+          "dist_pct": -0.43795346884931696,
           "strength": 1,
           "sources": [
             "high-volume zone"
           ]
         },
         {
-          "low": 0.7000000000000001,
-          "high": 0.7000000000000001,
-          "mid": 0.7000000000000001,
-          "dist_pct": -3.44827586206895,
+          "low": 0.7122505555555555,
+          "high": 0.7122505555555555,
+          "mid": 0.7122505555555555,
+          "dist_pct": -3.905753432871628,
           "strength": 1,
           "sources": [
-            "round number"
+            "high-volume zone"
           ]
         }
       ],
       "moving_averages": {
         "ma50": 1.104496,
-        "ma50_dist_pct": -34.35920093870869,
-        "ma50_move_pct": 52.344275862068955,
+        "ma50_dist_pct": -32.892468601063285,
+        "ma50_move_pct": 49.01457096600108,
         "ma100": 1.263205,
-        "ma100_dist_pct": -42.60630697313579,
-        "ma100_move_pct": 74.2351724137931,
+        "ma100_dist_pct": -41.32385479791483,
+        "ma100_move_pct": 70.42701025364273,
         "trend": "50-day below 100-day (downtrend)"
       },
       "liquidity": {
         "upper": {
-          "low": 0.72590625,
-          "high": 0.72771875,
-          "mid": 0.7268125,
+          "low": 0.7421264999999999,
+          "high": 0.7439794999999999,
+          "mid": 0.743053,
           "dist_pct": 0.24999999999999467,
           "strength": 1,
           "sources": [
@@ -939,92 +942,63 @@
           ]
         },
         "lower": {
-          "low": 0.72228125,
-          "high": 0.72409375,
-          "mid": 0.7231875,
-          "dist_pct": -0.24999999999999467,
+          "low": 0.7273025,
+          "high": 0.7291555,
+          "mid": 0.728229,
+          "dist_pct": -1.749999999999996,
           "strength": 1,
           "sources": [
             "buy wall"
           ]
         }
       },
-      "risks": [],
+      "risks": [
+        "High-impact news: FinCEN delays U.S. transfer ban on crypto exchange MEXC over money laundering concerns",
+        "High-impact news: Binance announces post-quantum upgrade for blockchain security"
+      ],
       "live": {
-        "book_bid_usd_2pct": 8910200.002242,
-        "book_ask_usd_2pct": 5475586.314162,
-        "book_imbalance_2pct": 0.238751,
-        "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 1266102.502582,
+        "book_bid_usd_2pct": 4348006.501034,
+        "book_ask_usd_2pct": 8754633.823969,
+        "book_imbalance_2pct": -0.336316,
+        "bid_wall_dist_pct": -1.625,
+        "bid_wall_usd": 1609006.431286,
         "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 407831.291982,
-        "wall_ratio": 3.104476,
-        "liq_long_dist_pct": -1.032485,
-        "liq_short_dist_pct": 0.28427,
-        "news_count": 3,
-        "news_sentiment": 0.080474,
-        "news_high_impact": 0,
-        "news_coin_specific": 0,
+        "ask_wall_usd": 408550.255702,
+        "wall_ratio": 3.938332,
+        "liq_long_dist_pct": -3.293349,
+        "liq_short_dist_pct": 0.653861,
+        "news_count": 9,
+        "news_sentiment": 0.018655,
+        "news_high_impact": 5,
+        "news_coin_specific": 1,
         "xrp_legal_etf_flag": 0,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": 9.5e-05,
-        "oi_usd": 70173017.5313,
-        "oi_change_24h": -0.160736,
-        "long_short_ratio": 2.49
+        "funding_rate": 6.9e-05,
+        "oi_usd": 69131854.0202,
+        "oi_change_24h": -0.135201,
+        "long_short_ratio": 2.53
       },
       "model_validated": false,
       "volume": {
-        "last_hour_usd": 13622125.774822373,
-        "last_24h_usd": 324704972.67712593,
-        "high_24h_usd": 324704972.67712593,
-        "high_24h_end": "Dec 5, 10 PM",
-        "low_24h_usd": 40013672.637146205,
-        "low_24h_end": "Nov 29, 10 PM",
+        "last_hour_usd": 7618577.489118142,
+        "last_24h_usd": 293243683.50976896,
+        "high_24h_usd": 293243683.50976896,
+        "high_24h_end": "Dec 6, 6 AM",
+        "low_24h_usd": 42050196.24216436,
+        "low_24h_end": "Dec 3, 6 AM",
         "high_hour_usd": 41749243.63666808,
         "high_hour_at": "Dec 5, 8 AM",
-        "low_hour_usd": 568095.7291673778,
-        "low_hour_at": "Nov 29, 3 AM",
-        "vs_7d_avg_day": 1.6105587009457922
+        "low_hour_usd": 605990.9167930473,
+        "low_hour_at": "Dec 2, 4 PM",
+        "vs_7d_avg_day": 1.2128145255609235
       },
-      "rsi_1h": 36.318411,
-      "rsi_4h": 34.471707,
+      "rsi_1h": 47.743724,
+      "rsi_4h": 38.900392,
       "mvrv": 0.523518,
       "mvrv_zone": "undervalued, below cost basis",
-      "target_time_utc": "2026-12-06T02:00:00+00:00",
+      "target_time_utc": "2026-12-06T10:00:00+00:00",
       "chart": [
-        [
-          "2026-11-28T15:00:00+00:00",
-          0.9396
-        ],
-        [
-          "2026-11-28T16:00:00+00:00",
-          0.9415
-        ],
-        [
-          "2026-11-28T17:00:00+00:00",
-          0.9404
-        ],
-        [
-          "2026-11-28T18:00:00+00:00",
-          0.936
-        ],
-        [
-          "2026-11-28T19:00:00+00:00",
-          0.9378
-        ],
-        [
-          "2026-11-28T20:00:00+00:00",
-          0.9374
-        ],
-        [
-          "2026-11-28T21:00:00+00:00",
-          0.9368
-        ],
-        [
-          "2026-11-28T22:00:00+00:00",
-          0.9374
-        ],
         [
           "2026-11-28T23:00:00+00:00",
           0.9397
@@ -1664,6 +1638,38 @@
         [
           "2026-12-05T14:00:00+00:00",
           0.725
+        ],
+        [
+          "2026-12-05T15:00:00+00:00",
+          0.7224
+        ],
+        [
+          "2026-12-05T16:00:00+00:00",
+          0.7096
+        ],
+        [
+          "2026-12-05T17:00:00+00:00",
+          0.7265
+        ],
+        [
+          "2026-12-05T18:00:00+00:00",
+          0.7434
+        ],
+        [
+          "2026-12-05T19:00:00+00:00",
+          0.733
+        ],
+        [
+          "2026-12-05T20:00:00+00:00",
+          0.7319
+        ],
+        [
+          "2026-12-05T21:00:00+00:00",
+          0.7309
+        ],
+        [
+          "2026-12-05T22:00:00+00:00",
+          0.7412
         ]
       ],
       "previous": {
@@ -1683,6 +1689,116 @@
     }
   },
   "headlines": [
+    {
+      "title": "OpenAI, Anthropic say their AI models found weaknesses in internet cryptography as Binance, River move coins",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/ecosystems/2026-12-05-openai-anthropic-say-their-ai-models-found-weaknesses-in-internet-cryptography-as-binance-river-move-coins-450786",
+      "impact": "low",
+      "sentiment": -0.11,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "5:31 AM"
+    },
+    {
+      "title": "$414 million of the earliest bitcoin ever mined started moving for the first time this week",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/ecosystems/2026-12-05-414-million-of-the-earliest-bitcoin-ever-mined-started-moving-for-the-first-time-this-week-450781",
+      "impact": "low",
+      "sentiment": 0.11,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "3:26 AM"
+    },
+    {
+      "title": "Bitcoin rebounds to $44,600 as OpenAI, Anthropic downplay encryption threat",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/markets/2026/12/05/bitcoin-rebounds-to-usd44-600-as-openai-anthropic-downplay-encryption-threat",
+      "impact": "low",
+      "sentiment": -0.27,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "1:56 AM"
+    },
+    {
+      "title": "Ripple CEO Says 2028 'No Longer Soon Enough' for Quantum-Safe XRP",
+      "source": "decrypt.co",
+      "link": "https://decrypt.co/384641/ripple-ceo-2028-no-longer-soon-enough-quantum-safe-xrp",
+      "impact": "low",
+      "sentiment": -0.05,
+      "coins": [
+        "XRP"
+      ],
+      "time_manila": "1:01 AM"
+    },
+    {
+      "title": "Kraken parent Payward wins conditional OCC approval for national trust bank",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/news/business/2026-12-05-kraken-parent-payward-wins-conditional-occ-approval-for-national-trust-bank-450777",
+      "impact": "high",
+      "sentiment": 0.85,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "12:46 AM"
+    },
+    {
+      "title": "Iran restricts bank withdrawals at 8 crypto exchanges as rial weakens against dollar",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/business/2026/12/05/iran-restricts-bank-withdrawals-at-8-crypto-exchanges-as-rial-weakens-against-dollar",
+      "impact": "high",
+      "sentiment": -0.83,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "12:10 AM"
+    },
+    {
+      "title": "If an AI Helps Hack Your Company, Who Pays? Big Companies Don\u2019t Really Know",
+      "source": "decrypt.co",
+      "link": "https://decrypt.co/384639/if-ai-helps-hack-your-company-who-pays-big-companies",
+      "impact": "high",
+      "sentiment": -0.09,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "12:01 AM"
+    },
+    {
+      "title": "Here\u2019s what happened in crypto today",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "low",
+      "sentiment": -0.02,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "10:31 PM"
+    },
+    {
+      "title": "FinCEN delays U.S. transfer ban on crypto exchange MEXC over money laundering concerns",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/business/2026/12/05/fincen-delays-u-s-transfer-ban-on-crypto-exchange-mexc-over-money-laundering-concerns",
+      "impact": "high",
+      "sentiment": -0.93,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "10:28 PM"
+    },
+    {
+      "title": "Binance announces post-quantum upgrade for blockchain security",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/binance-announces-post-quantum-upgrade-for-blockchain-security?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "high",
+      "sentiment": 0.91,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "10:23 PM"
+    },
     {
       "title": "From Bitcoin to Zcash: How Crypto Projects Are Moving to Go Quantum-Safe",
       "source": "decrypt.co",
@@ -1704,66 +1820,11 @@
         "market"
       ],
       "time_manila": "9:00 PM"
-    },
-    {
-      "title": "Bronx man charged with $6M crypto theft in Coinbase impersonation fraud",
-      "source": "cointelegraph.com",
-      "link": "https://cointelegraph.com/news/bronx-man-charged-with-6m-crypto-theft-in-coinbase-impersonation-fraud?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "impact": "low",
-      "sentiment": -0.6,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "6:23 PM"
-    },
-    {
-      "title": "Lottura unveils blockchain-based transparent global lottery powered by crypto",
-      "source": "www.coindesk.com",
-      "link": "https://www.coindesk.com/business/2026/12/05/lottura-unveils-blockchain-based-transparent-global-lottery-powered-by-crypto",
-      "impact": "low",
-      "sentiment": 0.1,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "5:00 PM"
-    },
-    {
-      "title": "Trump Media transfers $25M to cover margin call on Bitcoin-backed loan: Report",
-      "source": "cointelegraph.com",
-      "link": "https://cointelegraph.com/news/trump-media-transfers-25m-to-cover-margin-call-on-bitcoin-backed-loan-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "impact": "low",
-      "sentiment": 0.11,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "3:46 PM"
-    },
-    {
-      "title": "StanChart slashes bitcoin price targets, Metaplanet could sell $320 million of its BTC, and more",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/newsletters/the-daily/2026-12-04-stanchart-bitcoin-price-targets-metaplanet-btc-more-crypto-news-450718",
-      "impact": "low",
-      "sentiment": 0.04,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "12:31 PM"
-    },
-    {
-      "title": "Bitcoin falls below $42,000, leaving leveraged traders and bitcoin-backed borrowers exposed",
-      "source": "www.coindesk.com",
-      "link": "https://www.coindesk.com/business/2026/12/04/bitcoin-falls-below-usd42-000-leaving-leveraged-traders-and-bitcoin-backed-borrowers-exposed",
-      "impact": "low",
-      "sentiment": -0.96,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "10:11 AM"
     }
   ],
-  "run_time_manila": "Dec 5, 2026 10:00 PM",
-  "run_time_manila_short": "10:00 PM",
-  "target_time_manila": "Dec 6, 2026 10:00 AM",
+  "run_time_manila": "Dec 6, 2026 6:00 AM",
+  "run_time_manila_short": "6:00 AM",
+  "target_time_manila": "Dec 6, 2026 6:00 PM",
   "model_validated": false,
   "page_url": "https://nestalla.github.io/cryptobot/"
 }

@@ -5,3 +5,5 @@ run_time_utc,run_time_manila,coin,price,prob_up,call,prob_call,strength,target_t
 2026-12-04T19:00:00+00:00,"Dec 5, 2026 3:00 AM",XRP,0.7778,0.4797,DOWN,0.5203,weak,2026-12-05T07:00:00+00:00,0.7415,DOWN,1.0,-4.667009514013887,scored,0,manual
 2026-12-05T14:00:00+00:00,"Dec 5, 2026 10:00 PM",BTC,42200.82,0.5117,UP,0.5117,weak,2026-12-06T02:00:00+00:00,,,,,pending,0,scheduled
 2026-12-05T14:00:00+00:00,"Dec 5, 2026 10:00 PM",XRP,0.725,0.5583,UP,0.5583,moderate,2026-12-06T02:00:00+00:00,,,,,pending,0,scheduled
+2026-12-05T22:00:00+00:00,"Dec 6, 2026 6:00 AM",BTC,43602.64,0.5141,UP,0.5141,weak,2026-12-06T10:00:00+00:00,,,,,pending,0,scheduled
+2026-12-05T22:00:00+00:00,"Dec 6, 2026 6:00 AM",XRP,0.7412,0.5321,UP,0.5321,weak,2026-12-06T10:00:00+00:00,,,,,pending,0,scheduled
