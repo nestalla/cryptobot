@@ -1,80 +1,78 @@
 {
-  "generated_utc": "2026-12-04T19:54:51+00:00",
-  "kind": "manual",
+  "generated_utc": "2026-12-05T14:05:38+00:00",
+  "kind": "scheduled",
   "coins": {
     "BTC": {
       "data_notes": [],
-      "price": 48918.23,
-      "run_time_utc": "2026-12-04T19:00:00+00:00",
+      "price": 42200.82,
+      "run_time_utc": "2026-12-05T14:00:00+00:00",
       "prob_up": 0.5117,
       "call": "UP",
       "prob_call": 0.5117,
       "strength": "weak",
       "reasons": [
-        "Last 24 hours -5.5%: supports UP",
-        "Volatility high (ATR 2.29% per hour): supports UP",
-        "Support zone 8.0% below price: supports UP"
+        "Last 24 hours -18.5%: supports UP",
+        "Volatility high (ATR 3.62% per hour): supports UP",
+        "MVRV down 23.1% in 7 days: supports UP"
       ],
       "resistance": {
-        "low": 50000.0,
-        "high": 50001.0,
-        "mid": 50000.5,
-        "dist_pct": 2.2124062951582646,
-        "strength": 2,
+        "low": 44704.78108333334,
+        "high": 44704.78108333334,
+        "mid": 44704.78108333334,
+        "dist_pct": 5.933441775144055,
+        "strength": 1,
         "sources": [
-          "round number",
-          "swing low"
+          "high-volume zone"
         ]
       },
       "support": {
-        "low": 45000.0,
-        "high": 45000.0,
-        "mid": 45000.0,
-        "dist_pct": -8.009754236815192,
+        "low": 41679.0,
+        "high": 41679.0,
+        "mid": 41679.0,
+        "dist_pct": -1.2365162572670396,
         "strength": 1,
         "sources": [
-          "round number"
+          "swing low"
         ]
       },
       "resistances": [
         {
-          "low": 50000.0,
-          "high": 50001.0,
-          "mid": 50000.5,
-          "dist_pct": 2.2124062951582646,
-          "strength": 2,
+          "low": 44704.78108333334,
+          "high": 44704.78108333334,
+          "mid": 44704.78108333334,
+          "dist_pct": 5.933441775144055,
+          "strength": 1,
           "sources": [
-            "round number",
-            "swing low"
+            "high-volume zone"
           ]
         },
         {
-          "low": 50730.05,
-          "high": 50895.57,
-          "mid": 50812.81,
-          "dist_pct": 3.872952884844749,
+          "low": 45000.0,
+          "high": 45000.0,
+          "mid": 45000.0,
+          "dist_pct": 6.632999074425561,
           "strength": 1,
           "sources": [
-            "swing low"
+            "round number"
           ]
         }
       ],
       "supports": [
         {
-          "low": 45000.0,
-          "high": 45000.0,
-          "mid": 45000.0,
-          "dist_pct": -8.009754236815192,
+          "low": 41679.0,
+          "high": 41679.0,
+          "mid": 41679.0,
+          "dist_pct": -1.2365162572670396,
           "strength": 1,
           "sources": [
-            "round number"
+            "swing low"
           ]
         },
         {
           "low": 40000.0,
           "high": 40000.0,
           "mid": 40000.0,
-          "dist_pct": -18.23089265494684,
+          "dist_pct": -5.215111933843941,
           "strength": 1,
           "sources": [
             "round number"
@@ -82,19 +80,19 @@
         }
       ],
       "moving_averages": {
-        "ma50": 71303.92,
-        "ma50_dist_pct": -31.394753612424108,
-        "ma50_move_pct": 45.76144721507707,
-        "ma100": 76227.48830000001,
-        "ma100_dist_pct": -35.82599782446197,
-        "ma100_move_pct": 55.82634183616211,
+        "ma50": 70575.543,
+        "ma50_dist_pct": -40.20475336619089,
+        "ma50_move_pct": 67.23737358657962,
+        "ma100": 75900.0033,
+        "ma100_dist_pct": -44.399449057731466,
+        "ma100_move_pct": 79.85433292528438,
         "trend": "50-day below 100-day (downtrend)"
       },
       "liquidity": {
         "upper": {
-          "low": 48979.3777875,
-          "high": 49101.6733625,
-          "mid": 49040.525575,
+          "low": 42253.571025,
+          "high": 42359.07307499999,
+          "mid": 42306.322049999995,
           "dist_pct": 0.24999999999999467,
           "strength": 1,
           "sources": [
@@ -102,9 +100,9 @@
           ]
         },
         "lower": {
-          "low": 48857.082212500005,
-          "high": 48857.082212500005,
-          "mid": 48857.082212500005,
+          "low": 42148.068975,
+          "high": 42148.068975,
+          "mid": 42148.068975,
           "dist_pct": -0.12499999999999734,
           "strength": 1,
           "sources": [
@@ -112,128 +110,49 @@
           ]
         }
       },
-      "risks": [
-        "High-impact news: Bitcoin ETFs shed $716 million as volume spikes amid \u2018largest capitulation day ever\u2019",
-        "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision"
-      ],
+      "risks": [],
       "live": {
-        "book_bid_usd_2pct": 53688441.500151,
-        "book_ask_usd_2pct": 35124837.559398,
-        "book_imbalance_2pct": 0.209018,
+        "book_bid_usd_2pct": 22504443.247215,
+        "book_ask_usd_2pct": 15166425.182459,
+        "book_imbalance_2pct": 0.194793,
         "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 7147571.868496,
+        "bid_wall_usd": 5389379.309227,
         "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 8191366.435507,
-        "wall_ratio": 0.872574,
-        "liq_long_dist_pct": -1.01344,
-        "liq_short_dist_pct": 7.251058,
-        "news_count": 41,
-        "news_sentiment": -0.146646,
-        "news_high_impact": 8,
-        "news_coin_specific": 20,
+        "ask_wall_usd": 1273618.363089,
+        "wall_ratio": 4.23155,
+        "liq_long_dist_pct": -0.503976,
+        "liq_short_dist_pct": 5.714526,
+        "news_count": 7,
+        "news_sentiment": -0.05103,
+        "news_high_impact": 0,
+        "news_coin_specific": 4,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": 0.0001,
-        "oi_usd": 2829011981.7154,
-        "oi_change_24h": -0.035506,
-        "long_short_ratio": 3.65
+        "funding_rate": 1.9e-05,
+        "oi_usd": 2207953680.2987,
+        "oi_change_24h": -0.229013,
+        "long_short_ratio": 2.54
       },
       "model_validated": false,
       "volume": {
-        "last_hour_usd": 268862327.0784675,
-        "last_24h_usd": 2619245632.48204,
-        "high_24h_usd": 3270356312.4502306,
-        "high_24h_end": "Dec 4, 3 AM",
-        "low_24h_usd": 308574856.8623441,
-        "low_24h_end": "Nov 30, 3 AM",
-        "high_hour_usd": 323717494.32002646,
-        "high_hour_at": "Dec 3, 6 PM",
+        "last_hour_usd": 161543700.24209878,
+        "last_24h_usd": 4132849652.5561876,
+        "high_24h_usd": 4132849652.5561876,
+        "high_24h_end": "Dec 5, 10 PM",
+        "low_24h_usd": 287513518.09347194,
+        "low_24h_end": "Nov 29, 10 PM",
+        "high_hour_usd": 498135809.88832366,
+        "high_hour_at": "Dec 5, 8 AM",
         "low_hour_usd": 4210645.483091016,
         "low_hour_at": "Nov 29, 4 PM",
-        "vs_7d_avg_day": 1.1453181255198075
+        "vs_7d_avg_day": 1.4903661912207053
       },
-      "rsi_1h": 29.190516,
-      "rsi_4h": 35.186936,
-      "mvrv": 1.010649,
-      "mvrv_zone": "fair",
-      "target_time_utc": "2026-12-05T07:00:00+00:00",
+      "rsi_1h": 28.196893,
+      "rsi_4h": 31.294078,
+      "mvrv": 0.867637,
+      "mvrv_zone": "undervalued, below cost basis",
+      "target_time_utc": "2026-12-06T02:00:00+00:00",
       "chart": [
-        [
-          "2026-11-27T20:00:00+00:00",
-          59833.24
-        ],
-        [
-          "2026-11-27T21:00:00+00:00",
-          59729.37
-        ],
-        [
-          "2026-11-27T22:00:00+00:00",
-          59721.92
-        ],
-        [
-          "2026-11-27T23:00:00+00:00",
-          59674.85
-        ],
-        [
-          "2026-11-28T00:00:00+00:00",
-          59858.49
-        ],
-        [
-          "2026-11-28T01:00:00+00:00",
-          59833.81
-        ],
-        [
-          "2026-11-28T02:00:00+00:00",
-          60119.76
-        ],
-        [
-          "2026-11-28T03:00:00+00:00",
-          59887.6
-        ],
-        [
-          "2026-11-28T04:00:00+00:00",
-          59955.69
-        ],
-        [
-          "2026-11-28T05:00:00+00:00",
-          59925.6
-        ],
-        [
-          "2026-11-28T06:00:00+00:00",
-          59670.47
-        ],
-        [
-          "2026-11-28T07:00:00+00:00",
-          59683.21
-        ],
-        [
-          "2026-11-28T08:00:00+00:00",
-          59775.52
-        ],
-        [
-          "2026-11-28T09:00:00+00:00",
-          59505.39
-        ],
-        [
-          "2026-11-28T10:00:00+00:00",
-          59526.24
-        ],
-        [
-          "2026-11-28T11:00:00+00:00",
-          59193.51
-        ],
-        [
-          "2026-11-28T12:00:00+00:00",
-          59176.49
-        ],
-        [
-          "2026-11-28T13:00:00+00:00",
-          59149.75
-        ],
-        [
-          "2026-11-28T14:00:00+00:00",
-          59043.91
-        ],
         [
           "2026-11-28T15:00:00+00:00",
           59263.43
@@ -829,84 +748,170 @@
         [
           "2026-12-04T19:00:00+00:00",
           48918.23
+        ],
+        [
+          "2026-12-04T20:00:00+00:00",
+          48678.0
+        ],
+        [
+          "2026-12-04T21:00:00+00:00",
+          48707.14
+        ],
+        [
+          "2026-12-04T22:00:00+00:00",
+          47968.98
+        ],
+        [
+          "2026-12-04T23:00:00+00:00",
+          45944.17
+        ],
+        [
+          "2026-12-05T00:00:00+00:00",
+          45442.63
+        ],
+        [
+          "2026-12-05T01:00:00+00:00",
+          43927.23
+        ],
+        [
+          "2026-12-05T02:00:00+00:00",
+          43294.61
+        ],
+        [
+          "2026-12-05T03:00:00+00:00",
+          43931.35
+        ],
+        [
+          "2026-12-05T04:00:00+00:00",
+          44048.32
+        ],
+        [
+          "2026-12-05T05:00:00+00:00",
+          44493.48
+        ],
+        [
+          "2026-12-05T06:00:00+00:00",
+          44230.25
+        ],
+        [
+          "2026-12-05T07:00:00+00:00",
+          44876.52
+        ],
+        [
+          "2026-12-05T08:00:00+00:00",
+          44760.13
+        ],
+        [
+          "2026-12-05T09:00:00+00:00",
+          45125.27
+        ],
+        [
+          "2026-12-05T10:00:00+00:00",
+          44279.29
+        ],
+        [
+          "2026-12-05T11:00:00+00:00",
+          44049.86
+        ],
+        [
+          "2026-12-05T12:00:00+00:00",
+          43397.46
+        ],
+        [
+          "2026-12-05T13:00:00+00:00",
+          41257.02
+        ],
+        [
+          "2026-12-05T14:00:00+00:00",
+          42200.82
         ]
       ],
+      "previous": {
+        "call": "UP",
+        "prob_call": 0.5117,
+        "actual": "DOWN",
+        "correct": false,
+        "move_pct": -8.262175471189382
+      },
       "scorecard": {
-        "n": 0
+        "n": 2,
+        "hit": 0.0,
+        "n_30d": 2,
+        "hit_30d": 0.0,
+        "always_up_hit": 0.0
       }
     },
     "XRP": {
       "data_notes": [],
-      "price": 0.7778,
-      "run_time_utc": "2026-12-04T19:00:00+00:00",
-      "prob_up": 0.4797,
-      "call": "DOWN",
-      "prob_call": 0.5203,
-      "strength": "weak",
+      "price": 0.725,
+      "run_time_utc": "2026-12-05T14:00:00+00:00",
+      "prob_up": 0.5583,
+      "call": "UP",
+      "prob_call": 0.5583,
+      "strength": "moderate",
       "reasons": [
-        "MVRV down 8.3% in 7 days: supports DOWN",
-        "Correlation with BTC 0.81: supports DOWN",
-        "MVRV at 0.61 (undervalued, below cost basis): supports DOWN"
+        "Price 23.1% below the 30-day busiest price: supports UP",
+        "Price 17.8% below the 200-hour average: supports UP",
+        "24.7% below the 7-day high: supports UP"
       ],
       "resistance": {
-        "low": 0.8,
-        "high": 0.8,
-        "mid": 0.8,
-        "dist_pct": 2.8542041655952755,
+        "low": 0.7500000000000001,
+        "high": 0.7500000000000001,
+        "mid": 0.7500000000000001,
+        "dist_pct": 3.4482758620689946,
         "strength": 1,
         "sources": [
           "round number"
         ]
       },
       "support": {
-        "low": 0.75,
-        "high": 0.75,
-        "mid": 0.75,
-        "dist_pct": -3.574183594754443,
+        "low": 0.7129508333333333,
+        "high": 0.7129508333333333,
+        "mid": 0.7129508333333333,
+        "dist_pct": -1.66195402298851,
         "strength": 1,
         "sources": [
-          "round number"
+          "high-volume zone"
         ]
       },
       "resistances": [
         {
-          "low": 0.8,
-          "high": 0.8,
-          "mid": 0.8,
-          "dist_pct": 2.8542041655952755,
+          "low": 0.7500000000000001,
+          "high": 0.7500000000000001,
+          "mid": 0.7500000000000001,
+          "dist_pct": 3.4482758620689946,
           "strength": 1,
           "sources": [
             "round number"
           ]
         },
         {
-          "low": 0.8334,
-          "high": 0.8346,
-          "mid": 0.8340000000000001,
-          "dist_pct": 7.225507842633072,
-          "strength": 2,
+          "low": 0.8,
+          "high": 0.8,
+          "mid": 0.8,
+          "dist_pct": 10.344827586206895,
+          "strength": 1,
           "sources": [
-            "swing high",
-            "swing low"
+            "round number"
           ]
         }
       ],
       "supports": [
         {
-          "low": 0.75,
-          "high": 0.75,
-          "mid": 0.75,
-          "dist_pct": -3.574183594754443,
+          "low": 0.7129508333333333,
+          "high": 0.7129508333333333,
+          "mid": 0.7129508333333333,
+          "dist_pct": -1.66195402298851,
           "strength": 1,
           "sources": [
-            "round number"
+            "high-volume zone"
           ]
         },
         {
-          "low": 0.7,
-          "high": 0.7,
-          "mid": 0.7,
-          "dist_pct": -10.00257135510415,
+          "low": 0.7000000000000001,
+          "high": 0.7000000000000001,
+          "mid": 0.7000000000000001,
+          "dist_pct": -3.44827586206895,
           "strength": 1,
           "sources": [
             "round number"
@@ -914,19 +919,19 @@
         }
       ],
       "moving_averages": {
-        "ma50": 1.1167379999999998,
-        "ma50_dist_pct": -30.35071789443896,
-        "ma50_move_pct": 43.57649781434814,
-        "ma100": 1.2699709999999997,
-        "ma100_dist_pct": -38.75450699267935,
-        "ma100_move_pct": 63.27732064798144,
+        "ma50": 1.104496,
+        "ma50_dist_pct": -34.35920093870869,
+        "ma50_move_pct": 52.344275862068955,
+        "ma100": 1.263205,
+        "ma100_dist_pct": -42.60630697313579,
+        "ma100_move_pct": 74.2351724137931,
         "trend": "50-day below 100-day (downtrend)"
       },
       "liquidity": {
         "upper": {
-          "low": 0.77877225,
-          "high": 0.78071675,
-          "mid": 0.7797445000000001,
+          "low": 0.72590625,
+          "high": 0.72771875,
+          "mid": 0.7268125,
           "dist_pct": 0.24999999999999467,
           "strength": 1,
           "sources": [
@@ -934,140 +939,60 @@
           ]
         },
         "lower": {
-          "low": 0.7728449999999999,
-          "high": 0.77488325,
-          "mid": 0.7735556666666666,
-          "dist_pct": -0.5456844090169,
-          "strength": 2,
+          "low": 0.72228125,
+          "high": 0.72409375,
+          "mid": 0.7231875,
+          "dist_pct": -0.24999999999999467,
+          "strength": 1,
           "sources": [
-            "buy wall",
-            "long liquidations"
+            "buy wall"
           ]
         }
       },
-      "risks": [
-        "High-impact news: US economy loses 6,000 jobs in November ahead of Fed rate decision",
-        "High-impact news: Ripple CEO says firm \u2018moving faster\u2019 to make XRP \u2018quantum-safe\u2019 as crypto scrambles to upgrade security"
-      ],
+      "risks": [],
       "live": {
-        "book_bid_usd_2pct": 9804974.750388,
-        "book_ask_usd_2pct": 4660488.701131,
-        "book_imbalance_2pct": 0.355639,
-        "bid_wall_dist_pct": -0.375,
-        "bid_wall_usd": 2457054.94781,
+        "book_bid_usd_2pct": 8910200.002242,
+        "book_ask_usd_2pct": 5475586.314162,
+        "book_imbalance_2pct": 0.238751,
+        "bid_wall_dist_pct": -0.125,
+        "bid_wall_usd": 1266102.502582,
         "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 1485056.619352,
-        "wall_ratio": 1.654519,
-        "liq_long_dist_pct": -0.637053,
-        "liq_short_dist_pct": 10.667567,
-        "news_count": 22,
-        "news_sentiment": -0.059007,
-        "news_high_impact": 5,
-        "news_coin_specific": 1,
-        "xrp_legal_etf_flag": 1,
+        "ask_wall_usd": 407831.291982,
+        "wall_ratio": 3.104476,
+        "liq_long_dist_pct": -1.032485,
+        "liq_short_dist_pct": 0.28427,
+        "news_count": 3,
+        "news_sentiment": 0.080474,
+        "news_high_impact": 0,
+        "news_coin_specific": 0,
+        "xrp_legal_etf_flag": 0,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": 3.2e-05,
-        "oi_usd": 83038790.877,
-        "oi_change_24h": 0.011679,
-        "long_short_ratio": 3.34
+        "funding_rate": 9.5e-05,
+        "oi_usd": 70173017.5313,
+        "oi_change_24h": -0.160736,
+        "long_short_ratio": 2.49
       },
       "model_validated": false,
       "volume": {
-        "last_hour_usd": 13854271.080473857,
-        "last_24h_usd": 193889146.31801587,
-        "high_24h_usd": 194267826.49110457,
-        "high_24h_end": "Dec 4, 3 AM",
-        "low_24h_usd": 31401747.01499843,
-        "low_24h_end": "Nov 29, 3 AM",
-        "high_hour_usd": 25985611.946347963,
-        "high_hour_at": "Dec 3, 9 PM",
-        "low_hour_usd": 481781.6303598014,
-        "low_hour_at": "Nov 28, 6 PM",
-        "vs_7d_avg_day": 1.1644082891660363
+        "last_hour_usd": 13622125.774822373,
+        "last_24h_usd": 324704972.67712593,
+        "high_24h_usd": 324704972.67712593,
+        "high_24h_end": "Dec 5, 10 PM",
+        "low_24h_usd": 40013672.637146205,
+        "low_24h_end": "Nov 29, 10 PM",
+        "high_hour_usd": 41749243.63666808,
+        "high_hour_at": "Dec 5, 8 AM",
+        "low_hour_usd": 568095.7291673778,
+        "low_hour_at": "Nov 29, 3 AM",
+        "vs_7d_avg_day": 1.6105587009457922
       },
-      "rsi_1h": 22.515193,
-      "rsi_4h": 32.375273,
-      "mvrv": 0.611845,
+      "rsi_1h": 36.318411,
+      "rsi_4h": 34.471707,
+      "mvrv": 0.523518,
       "mvrv_zone": "undervalued, below cost basis",
-      "target_time_utc": "2026-12-05T07:00:00+00:00",
+      "target_time_utc": "2026-12-06T02:00:00+00:00",
       "chart": [
-        [
-          "2026-11-27T20:00:00+00:00",
-          0.9501
-        ],
-        [
-          "2026-11-27T21:00:00+00:00",
-          0.9483
-        ],
-        [
-          "2026-11-27T22:00:00+00:00",
-          0.9479
-        ],
-        [
-          "2026-11-27T23:00:00+00:00",
-          0.9444
-        ],
-        [
-          "2026-11-28T00:00:00+00:00",
-          0.948
-        ],
-        [
-          "2026-11-28T01:00:00+00:00",
-          0.9488
-        ],
-        [
-          "2026-11-28T02:00:00+00:00",
-          0.9532
-        ],
-        [
-          "2026-11-28T03:00:00+00:00",
-          0.9491
-        ],
-        [
-          "2026-11-28T04:00:00+00:00",
-          0.9492
-        ],
-        [
-          "2026-11-28T05:00:00+00:00",
-          0.9484
-        ],
-        [
-          "2026-11-28T06:00:00+00:00",
-          0.9455
-        ],
-        [
-          "2026-11-28T07:00:00+00:00",
-          0.945
-        ],
-        [
-          "2026-11-28T08:00:00+00:00",
-          0.9443
-        ],
-        [
-          "2026-11-28T09:00:00+00:00",
-          0.9392
-        ],
-        [
-          "2026-11-28T10:00:00+00:00",
-          0.9403
-        ],
-        [
-          "2026-11-28T11:00:00+00:00",
-          0.9374
-        ],
-        [
-          "2026-11-28T12:00:00+00:00",
-          0.9392
-        ],
-        [
-          "2026-11-28T13:00:00+00:00",
-          0.9398
-        ],
-        [
-          "2026-11-28T14:00:00+00:00",
-          0.9342
-        ],
         [
           "2026-11-28T15:00:00+00:00",
           0.9396
@@ -1663,183 +1588,182 @@
         [
           "2026-12-04T19:00:00+00:00",
           0.7778
+        ],
+        [
+          "2026-12-04T20:00:00+00:00",
+          0.774
+        ],
+        [
+          "2026-12-04T21:00:00+00:00",
+          0.7749
+        ],
+        [
+          "2026-12-04T22:00:00+00:00",
+          0.7693
+        ],
+        [
+          "2026-12-04T23:00:00+00:00",
+          0.7266
+        ],
+        [
+          "2026-12-05T00:00:00+00:00",
+          0.7348
+        ],
+        [
+          "2026-12-05T01:00:00+00:00",
+          0.719
+        ],
+        [
+          "2026-12-05T02:00:00+00:00",
+          0.7082
+        ],
+        [
+          "2026-12-05T03:00:00+00:00",
+          0.7221
+        ],
+        [
+          "2026-12-05T04:00:00+00:00",
+          0.7183
+        ],
+        [
+          "2026-12-05T05:00:00+00:00",
+          0.7333
+        ],
+        [
+          "2026-12-05T06:00:00+00:00",
+          0.7334
+        ],
+        [
+          "2026-12-05T07:00:00+00:00",
+          0.7415
+        ],
+        [
+          "2026-12-05T08:00:00+00:00",
+          0.7464
+        ],
+        [
+          "2026-12-05T09:00:00+00:00",
+          0.7522
+        ],
+        [
+          "2026-12-05T10:00:00+00:00",
+          0.75
+        ],
+        [
+          "2026-12-05T11:00:00+00:00",
+          0.7469
+        ],
+        [
+          "2026-12-05T12:00:00+00:00",
+          0.7345
+        ],
+        [
+          "2026-12-05T13:00:00+00:00",
+          0.7109
+        ],
+        [
+          "2026-12-05T14:00:00+00:00",
+          0.725
         ]
       ],
+      "previous": {
+        "call": "DOWN",
+        "prob_call": 0.5203,
+        "actual": "DOWN",
+        "correct": true,
+        "move_pct": -4.667009514013887
+      },
       "scorecard": {
-        "n": 0
+        "n": 2,
+        "hit": 0.5,
+        "n_30d": 2,
+        "hit_30d": 0.5,
+        "always_up_hit": 0.0
       }
     }
   },
   "headlines": [
     {
-      "title": "AI threat is \u2018equally, if not more worrisome\u2019 than quantum threat, Aptos CEO says",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-ai-threat-equally-if-not-more-worrisome-than-quantum-threat-aptos-ceo-says-450668",
-      "impact": "low",
-      "sentiment": -0.2,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "3:40 AM"
-    },
-    {
-      "title": "Bitcoin falls under $49,000 for the first time since February 2024 as liquidations top $1 billion",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/news/markets/2026-12-04-bitcoin-falls-under-49000-first-time-february-2024-liquidations-near-1-billion-450679",
-      "impact": "high",
-      "sentiment": -0.9,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "3:15 AM"
-    },
-    {
-      "title": "Bitcoin Crashes Below $50K as Crypto Fear Hits Record Low: What's Next?",
+      "title": "From Bitcoin to Zcash: How Crypto Projects Are Moving to Go Quantum-Safe",
       "source": "decrypt.co",
-      "link": "https://decrypt.co/384578/bitcoin-price-crashes-below-50k-crypto-fear-hits-record-low",
+      "link": "https://decrypt.co/384554/from-bitcoin-to-zcash-how-crypto-projects-are-moving-to-go-quantum-safe",
       "impact": "low",
-      "sentiment": -0.47,
+      "sentiment": 0.07,
       "coins": [
         "BTC"
       ],
-      "time_manila": "2:44 AM"
+      "time_manila": "10:01 PM"
     },
     {
-      "title": "Standard Chartered halves bitcoin price targets through 2030 on AI and quantum risks",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/news/markets/2026-12-04-standard-chartered-bitcoin-price-targets-revised-ai-quantum-risks-450663",
-      "impact": "low",
-      "sentiment": 0.03,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "2:22 AM"
-    },
-    {
-      "title": "Elon Musk Says Bitcoin Faces 'No Immediate Risk' From AI as Crypto Security Fears Mount",
-      "source": "decrypt.co",
-      "link": "https://decrypt.co/384573/elon-muskbitcoin-faces-no-immediate-risk-ai-crypto-security-fears",
-      "impact": "high",
-      "sentiment": -0.37,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "2:15 AM"
-    },
-    {
-      "title": "CFTC sets out public-interest test for prediction markets",
-      "source": "cointelegraph.com",
-      "link": "https://cointelegraph.com/news/cftc-public-interest-test-prediction-markets-rules?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "impact": "low",
-      "sentiment": 0.03,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "1:48 AM"
-    },
-    {
-      "title": "Mark Cuban Turns Bearish on Bitcoin, But Holds Millions 'Just in Case'",
-      "source": "decrypt.co",
-      "link": "https://decrypt.co/384571/mark-cuban-bearish-bitcoin-holds-millions-just-in-case",
-      "impact": "low",
-      "sentiment": -0.14,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "1:36 AM"
-    },
-    {
-      "title": "US economy loses 6,000 jobs in November ahead of Fed rate decision",
-      "source": "cointelegraph.com",
-      "link": "https://cointelegraph.com/news/us-economy-loses-6000-jobs-november-fed-rate-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "impact": "high",
-      "sentiment": -0.95,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "1:18 AM"
-    },
-    {
-      "title": "U.S. CFTC issues prediction markets rule to ensure trades are in public interest",
+      "title": "Stablecoin demand lowers U.S. Treasury yields and lifts the dollar: BIS paper",
       "source": "www.coindesk.com",
-      "link": "https://www.coindesk.com/policy/2026/12/04/u-s-cftc-issues-prediction-markets-rule-to-ensure-trades-are-in-public-interest",
-      "impact": "low",
-      "sentiment": -0.02,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "1:11 AM"
-    },
-    {
-      "title": "Bitcoin defends $50K as stocks ignore US jobs miss over Nvidia woes",
-      "source": "cointelegraph.com",
-      "link": "https://cointelegraph.com/markets/bitcoin-defends-50k-stocks-us-jobs-miss-nvidia-woes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "impact": "low",
-      "sentiment": -0.25,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "1:02 AM"
-    },
-    {
-      "title": "Google to Block Certain Elliptic Curve Cryptography Certificates: What It Means for Bitcoin",
-      "source": "decrypt.co",
-      "link": "https://decrypt.co/384555/google-block-elliptic-curve-cryptography-what-means-bitcoin",
-      "impact": "low",
-      "sentiment": -0.01,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "12:57 AM"
-    },
-    {
-      "title": "CFTC moves to cement sports betting oversight with public interest rule",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/news/regulation/2026-12-04-cftc-moves-to-cement-sports-betting-oversight-with-public-interest-rule-450651",
-      "impact": "low",
-      "sentiment": 0.18,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "12:49 AM"
-    },
-    {
-      "title": "Bitcoin adds to plunge, falling under $50,000 for first time in nearly three years",
-      "source": "www.coindesk.com",
-      "link": "https://www.coindesk.com/markets/2026/12/04/bitcoin-adds-to-plunge-falling-under-usd50-000-for-first-time-in-nearly-three-years",
-      "impact": "low",
-      "sentiment": -0.94,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "12:40 AM"
-    },
-    {
-      "title": "F2Pool cofounder backs post-quantum bitcoin upgrade as developers target January proposals",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-f2pool-cofounder-backs-post-quantum-bitcoin-upgrade-developers-target-january-proposals-450176",
+      "link": "https://www.coindesk.com/business/2026/12/03/stablecoin-demand-lowers-u-s-treasury-yields-and-lifts-the-dollar-bis-paper",
       "impact": "medium",
-      "sentiment": 0.36,
-      "coins": [
-        "BTC"
-      ],
-      "time_manila": "12:28 AM"
-    },
-    {
-      "title": "\u2018Big comms failure\u2019: Ethlabs researchers say opaque quantum warnings would never fly on Ethereum",
-      "source": "www.theblock.co",
-      "link": "https://www.theblock.co/news/ecosystems/2026-12-04-ethlabs-opaque-quantum-warnings-comms-failure-450629",
-      "impact": "low",
-      "sentiment": -0.32,
+      "sentiment": 0.41,
       "coins": [
         "market"
       ],
-      "time_manila": "12:16 AM"
+      "time_manila": "9:00 PM"
+    },
+    {
+      "title": "Bronx man charged with $6M crypto theft in Coinbase impersonation fraud",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/bronx-man-charged-with-6m-crypto-theft-in-coinbase-impersonation-fraud?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "low",
+      "sentiment": -0.6,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "6:23 PM"
+    },
+    {
+      "title": "Lottura unveils blockchain-based transparent global lottery powered by crypto",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/business/2026/12/05/lottura-unveils-blockchain-based-transparent-global-lottery-powered-by-crypto",
+      "impact": "low",
+      "sentiment": 0.1,
+      "coins": [
+        "market"
+      ],
+      "time_manila": "5:00 PM"
+    },
+    {
+      "title": "Trump Media transfers $25M to cover margin call on Bitcoin-backed loan: Report",
+      "source": "cointelegraph.com",
+      "link": "https://cointelegraph.com/news/trump-media-transfers-25m-to-cover-margin-call-on-bitcoin-backed-loan-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "impact": "low",
+      "sentiment": 0.11,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "3:46 PM"
+    },
+    {
+      "title": "StanChart slashes bitcoin price targets, Metaplanet could sell $320 million of its BTC, and more",
+      "source": "www.theblock.co",
+      "link": "https://www.theblock.co/newsletters/the-daily/2026-12-04-stanchart-bitcoin-price-targets-metaplanet-btc-more-crypto-news-450718",
+      "impact": "low",
+      "sentiment": 0.04,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:31 PM"
+    },
+    {
+      "title": "Bitcoin falls below $42,000, leaving leveraged traders and bitcoin-backed borrowers exposed",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/business/2026/12/04/bitcoin-falls-below-usd42-000-leaving-leveraged-traders-and-bitcoin-backed-borrowers-exposed",
+      "impact": "low",
+      "sentiment": -0.96,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "10:11 AM"
     }
   ],
-  "run_time_manila": "Dec 5, 2026 3:00 AM",
-  "run_time_manila_short": "3:00 AM",
-  "target_time_manila": "Dec 5, 2026 3:00 PM",
+  "run_time_manila": "Dec 5, 2026 10:00 PM",
+  "run_time_manila_short": "10:00 PM",
+  "target_time_manila": "Dec 6, 2026 10:00 AM",
   "model_validated": false,
   "page_url": "https://nestalla.github.io/cryptobot/"
 }
