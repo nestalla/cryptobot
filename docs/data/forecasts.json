@@ -1,25 +1,25 @@
 {
-  "generated_utc": "2026-12-06T16:29:34+00:00",
-  "kind": "manual",
+  "generated_utc": "2026-12-06T17:03:57+00:00",
+  "kind": "scheduled",
   "coins": {
     "BTC": {
       "data_notes": [],
-      "price": 46377.14,
-      "run_time_utc": "2026-12-06T16:00:00+00:00",
-      "prob_up": 0.419,
+      "price": 46679.88,
+      "run_time_utc": "2026-12-06T17:00:00+00:00",
+      "prob_up": 0.3696,
       "call": "DOWN",
-      "prob_call": 0.581,
-      "strength": "moderate",
+      "prob_call": 0.6304,
+      "strength": "strong",
       "reasons": [
-        "Last 24 hours +9.9%: supports DOWN",
-        "Last 3 days -15.1%: supports DOWN",
-        "Price 22.5% below the 30-day busiest price: supports DOWN"
+        "Last 24 hours +7.8%: supports DOWN",
+        "Last 3 days -13.5%: supports DOWN",
+        "Price 22.0% below the 30-day busiest price: supports DOWN"
       ],
       "resistance": {
         "low": 50000.0,
         "high": 50001.0,
         "mid": 50000.5,
-        "dist_pct": 7.812814675506075,
+        "dist_pct": 7.113600120651564,
         "strength": 2,
         "sources": [
           "round number",
@@ -30,7 +30,7 @@
         "low": 45340.02,
         "high": 45340.02,
         "mid": 45340.02,
-        "dist_pct": -2.236274164383578,
+        "dist_pct": -2.87031586199451,
         "strength": 1,
         "sources": [
           "swing high"
@@ -41,7 +41,7 @@
           "low": 50000.0,
           "high": 50001.0,
           "mid": 50000.5,
-          "dist_pct": 7.812814675506075,
+          "dist_pct": 7.113600120651564,
           "strength": 2,
           "sources": [
             "round number",
@@ -52,7 +52,7 @@
           "low": 50730.05,
           "high": 50895.57,
           "mid": 50812.81,
-          "dist_pct": 9.56434570997693,
+          "dist_pct": 8.853771689215995,
           "strength": 1,
           "sources": [
             "swing low"
@@ -64,7 +64,7 @@
           "low": 45340.02,
           "high": 45340.02,
           "mid": 45340.02,
-          "dist_pct": -2.236274164383578,
+          "dist_pct": -2.87031586199451,
           "strength": 1,
           "sources": [
             "swing high"
@@ -74,7 +74,7 @@
           "low": 44936.97,
           "high": 45000.0,
           "mid": 44968.485,
-          "dist_pct": -3.0373908352261503,
+          "dist_pct": -3.6662369312003285,
           "strength": 2,
           "sources": [
             "round number",
@@ -84,29 +84,29 @@
       ],
       "moving_averages": {
         "ma50": 69798.67619999999,
-        "ma50_dist_pct": -33.55584586287611,
-        "ma50_move_pct": 50.50232981162699,
+        "ma50_dist_pct": -33.12211270849288,
+        "ma50_move_pct": 49.52625456620709,
         "ma100": 75525.11820000001,
-        "ma100_dist_pct": -38.59375383274807,
-        "ma100_move_pct": 62.84988293801648,
+        "ma100_dist_pct": -38.1929070585685,
+        "ma100_move_pct": 61.793728261512285,
         "trend": "50-day below 100-day (downtrend)"
       },
       "liquidity": {
         "upper": {
-          "low": 46513.67478333334,
-          "high": 46513.67478333334,
-          "mid": 46513.67478333334,
-          "dist_pct": 0.29440104183513505,
+          "low": 46738.229849999996,
+          "high": 46738.229849999996,
+          "mid": 46738.229849999996,
+          "dist_pct": 0.12499999999999734,
           "strength": 1,
           "sources": [
-            "short liquidations"
+            "sell wall"
           ]
         },
         "lower": {
-          "low": 46319.168575,
-          "high": 46319.168575,
-          "mid": 46319.168575,
-          "dist_pct": -0.12499999999998623,
+          "low": 46388.13075,
+          "high": 46504.830449999994,
+          "mid": 46446.480599999995,
+          "dist_pct": -0.5000000000000004,
           "strength": 1,
           "sources": [
             "buy wall"
@@ -118,51 +118,47 @@
         "High-impact news: Payward wins conditional OCC approval for US national trust bank"
       ],
       "live": {
-        "book_bid_usd_2pct": 31752018.712253,
-        "book_ask_usd_2pct": 23453185.39614,
-        "book_imbalance_2pct": 0.150327,
-        "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 2774561.270149,
-        "ask_wall_dist_pct": 0.875,
-        "ask_wall_usd": 5295428.31774,
-        "wall_ratio": 0.523954,
-        "liq_long_dist_pct": -1.140736,
-        "liq_short_dist_pct": 0.294401,
-        "news_count": 9,
-        "news_sentiment": -0.078172,
+        "book_bid_usd_2pct": 28360052.074219,
+        "book_ask_usd_2pct": 29681552.023812,
+        "book_imbalance_2pct": -0.022768,
+        "bid_wall_dist_pct": -0.375,
+        "bid_wall_usd": 9593576.93152,
+        "ask_wall_dist_pct": 0.125,
+        "ask_wall_usd": 6656624.955911,
+        "wall_ratio": 1.441207,
+        "liq_long_dist_pct": -2.20523,
+        "liq_short_dist_pct": 1.596308,
+        "news_count": 10,
+        "news_sentiment": -0.008224,
         "news_high_impact": 2,
-        "news_coin_specific": 1,
+        "news_coin_specific": 2,
         "event_in_window": 0,
-        "hours_to_event": 75.0,
-        "funding_rate": -5.2e-05,
+        "hours_to_event": 74.0,
+        "funding_rate": -5.9e-05,
         "oi_usd": 2284014368.9983,
         "oi_change_24h": 0.024481,
         "long_short_ratio": 2.48
       },
       "model_validated": false,
       "volume": {
-        "last_hour_usd": 101273262.21818088,
-        "last_24h_usd": 1626203726.984583,
-        "high_24h_usd": 4179025332.100862,
-        "high_24h_end": "Dec 6, 12 AM",
-        "low_24h_usd": 542695925.8030789,
-        "low_24h_end": "Dec 1, 12 AM",
+        "last_hour_usd": 60766434.2056741,
+        "last_24h_usd": 1567981323.0031233,
+        "high_24h_usd": 4159551980.829662,
+        "high_24h_end": "Dec 6, 1 AM",
+        "low_24h_usd": 566735961.5638071,
+        "low_24h_end": "Dec 1, 1 AM",
         "high_hour_usd": 498135809.88832366,
         "high_hour_at": "Dec 5, 8 AM",
         "low_hour_usd": 7663661.895494405,
         "low_hour_at": "Nov 30, 1 PM",
-        "vs_7d_avg_day": -0.13941805232059
+        "vs_7d_avg_day": -0.17339312553049635
       },
-      "rsi_1h": 63.465092,
-      "rsi_4h": 44.100233,
+      "rsi_1h": 65.257592,
+      "rsi_4h": 44.73239,
       "mvrv": 0.826955,
       "mvrv_zone": "undervalued, below cost basis",
-      "target_time_utc": "2026-12-07T04:00:00+00:00",
+      "target_time_utc": "2026-12-07T05:00:00+00:00",
       "chart": [
-        [
-          "2026-11-29T17:00:00+00:00",
-          60039.51
-        ],
         [
           "2026-11-29T18:00:00+00:00",
           59996.3
@@ -830,6 +826,10 @@
         [
           "2026-12-06T16:00:00+00:00",
           46377.14
+        ],
+        [
+          "2026-12-06T17:00:00+00:00",
+          46679.88
         ]
       ],
       "previous": {
@@ -849,8 +849,8 @@
     },
     "XRP": {
       "data_notes": [],
-      "price": 0.7777,
-      "run_time_utc": "2026-12-06T16:00:00+00:00",
+      "price": 0.7799,
+      "run_time_utc": "2026-12-06T17:00:00+00:00",
       "prob_up": 0.4507,
       "call": "DOWN",
       "prob_call": 0.5493,
@@ -858,13 +858,13 @@
       "reasons": [
         "MVRV down 20.0% in 7 days: supports DOWN",
         "Correlation with BTC 0.83: supports DOWN",
-        "Last 24 hours +9.6%: supports DOWN"
+        "Last 24 hours +7.4%: supports DOWN"
       ],
       "resistance": {
         "low": 0.8,
         "high": 0.8,
         "mid": 0.8,
-        "dist_pct": 2.8674296001028887,
+        "dist_pct": 2.577253494037701,
         "strength": 1,
         "sources": [
           "round number"
@@ -874,7 +874,7 @@
         "low": 0.7629,
         "high": 0.7629,
         "mid": 0.7629,
-        "dist_pct": -1.903047447601891,
+        "dist_pct": -2.1797666367483037,
         "strength": 1,
         "sources": [
           "swing high"
@@ -885,7 +885,7 @@
           "low": 0.8,
           "high": 0.8,
           "mid": 0.8,
-          "dist_pct": 2.8674296001028887,
+          "dist_pct": 2.577253494037701,
           "strength": 1,
           "sources": [
             "round number"
@@ -895,7 +895,7 @@
           "low": 0.8334,
           "high": 0.8346,
           "mid": 0.8340000000000001,
-          "dist_pct": 7.239295358107256,
+          "dist_pct": 6.936786767534309,
           "strength": 2,
           "sources": [
             "swing high",
@@ -908,7 +908,7 @@
           "low": 0.7629,
           "high": 0.7629,
           "mid": 0.7629,
-          "dist_pct": -1.903047447601891,
+          "dist_pct": -2.1797666367483037,
           "strength": 1,
           "sources": [
             "swing high"
@@ -918,7 +918,7 @@
           "low": 0.75,
           "high": 0.75,
           "mid": 0.75,
-          "dist_pct": -3.5617847499035515,
+          "dist_pct": -3.833824849339662,
           "strength": 2,
           "sources": [
             "round number",
@@ -928,19 +928,19 @@
       ],
       "moving_averages": {
         "ma50": 1.09291,
-        "ma50_dist_pct": -28.84135015692052,
-        "ma50_move_pct": 40.531053105310555,
+        "ma50_dist_pct": -28.640052703333307,
+        "ma50_move_pct": 40.134632645210935,
         "ma100": 1.2559569999999998,
-        "ma100_dist_pct": -38.079090287326714,
-        "ma100_move_pct": 61.496335347820484,
+        "ma100_dist_pct": -37.90392505475902,
+        "ma100_move_pct": 61.04077445826383,
         "trend": "50-day below 100-day (downtrend)"
       },
       "liquidity": {
         "upper": {
-          "low": 0.782560625,
-          "high": 0.7849955416666667,
-          "mid": 0.7837031597222222,
-          "dist_pct": 0.7719120126298273,
+          "low": 0.780874875,
+          "high": 0.7828246249999999,
+          "mid": 0.7820347638888888,
+          "dist_pct": 0.2737227707255707,
           "strength": 2,
           "sources": [
             "sell wall",
@@ -948,9 +948,9 @@
           ]
         },
         "lower": {
-          "low": 0.774783625,
-          "high": 0.776727875,
-          "mid": 0.77575575,
+          "low": 0.776975375,
+          "high": 0.7789251250000001,
+          "mid": 0.7779502500000001,
           "dist_pct": -0.24999999999999467,
           "strength": 1,
           "sources": [
@@ -963,52 +963,48 @@
         "High-impact news: Payward wins conditional OCC approval for US national trust bank"
       ],
       "live": {
-        "book_bid_usd_2pct": 10959639.107565,
-        "book_ask_usd_2pct": 5631979.850613,
-        "book_imbalance_2pct": 0.321105,
+        "book_bid_usd_2pct": 12354682.767943,
+        "book_ask_usd_2pct": 6355516.136612,
+        "book_imbalance_2pct": 0.320636,
         "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 1608956.823559,
-        "ask_wall_dist_pct": 0.625,
-        "ask_wall_usd": 614431.006216,
-        "wall_ratio": 2.618613,
-        "liq_long_dist_pct": -3.020265,
-        "liq_short_dist_pct": 0.649556,
+        "bid_wall_usd": 1333213.966519,
+        "ask_wall_dist_pct": 0.125,
+        "ask_wall_usd": 1484712.861961,
+        "wall_ratio": 0.897961,
+        "liq_long_dist_pct": -3.135365,
+        "liq_short_dist_pct": 0.321168,
         "news_count": 8,
         "news_sentiment": -0.115218,
         "news_high_impact": 2,
         "news_coin_specific": 0,
         "xrp_legal_etf_flag": 0,
         "event_in_window": 0,
-        "hours_to_event": 75.0,
-        "funding_rate": -7.4e-05,
+        "hours_to_event": 74.0,
+        "funding_rate": -7.8e-05,
         "oi_usd": 76273183.8982,
         "oi_change_24h": 0.145119,
-        "long_short_ratio": 2.63
+        "long_short_ratio": 2.6
       },
       "model_validated": false,
       "volume": {
-        "last_hour_usd": 10691488.19533389,
-        "last_24h_usd": 133324537.46671319,
-        "high_24h_usd": 322340523.456974,
-        "high_24h_end": "Dec 6, 12 AM",
-        "low_24h_usd": 44853367.23946172,
-        "low_24h_end": "Dec 3, 12 AM",
+        "last_hour_usd": 6468391.92417183,
+        "last_24h_usd": 131798924.77029744,
+        "high_24h_usd": 320400369.1279563,
+        "high_24h_end": "Dec 6, 1 AM",
+        "low_24h_usd": 42419911.014365785,
+        "low_24h_end": "Dec 3, 1 AM",
         "high_hour_usd": 41749243.63666808,
         "high_hour_at": "Dec 5, 8 AM",
         "low_hour_usd": 605990.9167930473,
         "low_hour_at": "Dec 2, 4 PM",
-        "vs_7d_avg_day": -0.045864869973346156
+        "vs_7d_avg_day": -0.06190251053801277
       },
-      "rsi_1h": 64.026752,
-      "rsi_4h": 45.994216,
+      "rsi_1h": 64.857008,
+      "rsi_4h": 46.298864,
       "mvrv": 0.532343,
       "mvrv_zone": "undervalued, below cost basis",
-      "target_time_utc": "2026-12-07T04:00:00+00:00",
+      "target_time_utc": "2026-12-07T05:00:00+00:00",
       "chart": [
-        [
-          "2026-11-29T17:00:00+00:00",
-          0.9469
-        ],
         [
           "2026-11-29T18:00:00+00:00",
           0.9444
@@ -1676,6 +1672,10 @@
         [
           "2026-12-06T16:00:00+00:00",
           0.7777
+        ],
+        [
+          "2026-12-06T17:00:00+00:00",
+          0.7799
         ]
       ],
       "previous": {
@@ -1695,6 +1695,17 @@
     }
   },
   "headlines": [
+    {
+      "title": "Peak fear: Bitcoin VIX surged way past its peak during the FTX collapse this week",
+      "source": "www.coindesk.com",
+      "link": "https://www.coindesk.com/markets/2026/12/06/peak-fear-bitcoin-vix-surged-way-past-its-peak-during-the-ftx-collapse-this-week",
+      "impact": "low",
+      "sentiment": 0.9,
+      "coins": [
+        "BTC"
+      ],
+      "time_manila": "12:31 AM"
+    },
     {
       "title": "This a16z-Backed Project Says It Can Shield Bitcoin From Quantum Attacks Today\u2014With a Laptop",
       "source": "decrypt.co",
@@ -1795,9 +1806,9 @@
       "time_manila": "3:40 PM"
     }
   ],
-  "run_time_manila": "Dec 7, 2026 12:00 AM",
-  "run_time_manila_short": "12:00 AM",
-  "target_time_manila": "Dec 7, 2026 12:00 PM",
+  "run_time_manila": "Dec 7, 2026 1:00 AM",
+  "run_time_manila_short": "1:00 AM",
+  "target_time_manila": "Dec 7, 2026 1:00 PM",
   "model_validated": false,
   "page_url": "https://nestalla.github.io/cryptobot/"
 }
