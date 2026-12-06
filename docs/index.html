@@ -29,6 +29,13 @@
   @media (min-width:760px) { .cards { grid-template-columns:1fr 1fr; } }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
   .top { display:flex; justify-content:space-between; align-items:baseline; }
+  /* price bar that stays visible while scrolling through a coin's card */
+  .stick { position:sticky; top:0; z-index:5; margin:-16px -16px 8px; padding:12px 16px 10px; background:var(--card);
+           border-bottom:1px solid var(--line); border-radius:14px 14px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .stick .coin { font-size:18px; }
+  .stick .lp { text-align:right; line-height:1.2; }
+  .stick .lp b { font-size:17px; font-variant-numeric:tabular-nums; }
+  .stick .lp small { display:block; color:var(--mute); font-size:12px; font-variant-numeric:tabular-nums; }
   .coin { font-weight:700; font-size:18px; }
   .price { color:var(--mute); font-size:13px; }
   .call { font-size:34px; font-weight:800; margin:6px 0 0; }
@@ -251,7 +258,8 @@ function card(coin, d) {
   const prev = d.previous ? `<div class="prev">Last graded call: ${d.previous.call} ${pct(d.previous.prob_call)} → went ${d.previous.actual} ${d.previous.move_pct.toFixed(2)}% <span class="${d.previous.correct ? "ok" : "bad"}">${d.previous.correct ? "✓" : "✗"}</span></div>` : "";
   const mv = d.mvrv != null ? `<span class="chip ${d.mvrv >= 3.5 ? "hot" : d.mvrv < 1 ? "cold" : ""}">MVRV ${d.mvrv.toFixed(2)} · ${esc(d.mvrv_zone)}</span>` : "";
   return `<div class="card" data-coin="${coin}">
-    <div class="top"><span class="coin">${coin}</span><span class="price">at forecast ${money(d.price)}</span></div>
+    <div class="stick"><span class="coin">${coin} <span class="${d.call === "UP" ? "ok" : "bad"}" style="font-size:13px">${d.call}</span></span>
+      <span class="lp"><b id="top-live-${coin}">${money(d.price)}</b><small id="top-move-${coin}">at forecast ${money(d.price)}</small></span></div>
     <div class="call ${d.call}">${d.call} <span class="prob">${pct(d.prob_call)} · ${d.strength}</span></div>
     <div class="meter"><i style="left:${(d.prob_up * 100).toFixed(1)}%"></i></div>
     <div class="livebox">
@@ -313,6 +321,16 @@ function coinData(coin) {
   return (FC && FC.coins[coin]) || {};
 }
 
+function setTopPrice(coin, px) {
+  const el = $("top-live-" + coin); if (!el || px == null) return;
+  el.textContent = money(px);
+  const d = coinData(coin), mv = $("top-move-" + coin);
+  if (mv && d.price) {
+    const ch = px / d.price - 1, win = (ch > 0) === (d.call === "UP");
+    mv.innerHTML = `<span class="${win ? "ok" : "bad"}">${ch >= 0 ? "+" : ""}${(ch * 100).toFixed(2)}% ${win ? "✓" : "✗"}</span> since call`;
+  }
+}
+
 function allCards() {
   const list = FC ? Object.entries(FC.coins) : [];
   if (ADHOC && ADHOC.result && ADHOC.result.data) list.unshift([ADHOC.sym, ADHOC.result.data]);
@@ -326,6 +344,7 @@ async function tickLive() {
     if (px != null) {
       const mv = px / d.price - 1, winning = (mv > 0) === (d.call === "UP");
       $("live-" + coin).textContent = money(px);
+      setTopPrice(coin, px);
       $("move-" + coin).innerHTML = `<span class="${winning ? "ok" : "bad"}">${mv >= 0 ? "+" : ""}${(mv * 100).toFixed(2)}% ${winning ? "✓" : "✗"}</span>`;
     } else { $("live-" + coin).textContent = "—"; $("move-" + coin).textContent = "—"; }
   }
@@ -433,7 +452,7 @@ function renderAdhoc() {
   let body;
   if (fresh) body = card(sym, result.data);
   else body = `<div class="card" data-coin="${esc(sym)}">
-      <div class="top"><span class="coin">${esc(sym)}</span><span class="price">live</span></div>
+      <div class="stick"><span class="coin">${esc(sym)}</span><span class="lp"><b id="top-live-${esc(sym)}">…</b><small>live</small></span></div>
       <div class="note" style="margin:6px 0 10px">${result && result.error ? `Analysis failed: ${esc(result.error)}` :
         running ? "Running the full analysis (forecast, reasons, MVRV, levels, liquidity). This takes about 3–6 minutes the first time." :
         store.get() ? "Tap Refresh to run the full analysis." : "The live chart works now. Add your GitHub token (⚙) to get the full analysis with the 12-hour forecast."}</div>
@@ -656,6 +675,7 @@ async function loadLive(coin) {
 async function liveTick() {
   for (const coin of Object.keys(PRODUCTS)) {
     const px = await livePrice(coin); if (px == null) continue;
+    setTopPrice(coin, px);
     for (const [series, tfk] of [[LC.daily[coin], "D"], [LC.hourly[coin], "H"]]) {
       if (!series || !series.length) continue;
       const now = periodStart(Date.now(), tfk), lastBar = series[series.length - 1];
