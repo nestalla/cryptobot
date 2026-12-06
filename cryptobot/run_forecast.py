@@ -226,7 +226,7 @@ def run():
             d["previous"] = {"call": pr["call"], "prob_call": float(pr["prob_call"]), "actual": pr["actual"],
                              "correct": bool(int(pr["correct"])), "move_pct": float(pr["move_pct"])}
 
-        new = {"run_time_utc": t.isoformat(), "run_time_manila": manila(t), "coin": coin, "price": price,
+        new = {"run_time_utc": t.isoformat(), "run_time_manila": manila(t), "coin": coin, "price": d["price"],
                "prob_up": round(p, 4), "call": d["call"], "prob_call": d["prob_call"], "strength": d["strength"],
                "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
                "status": "pending", "model_validated": int(validated), "kind": kind}
