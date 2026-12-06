@@ -42,6 +42,15 @@
   .ind { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
   .chip { font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ink); }
   .chip.hot { border-color:rgba(239,68,68,.5); color:#fca5a5; } .chip.cold { border-color:rgba(34,197,94,.5); color:#86efac; }
+  .search { display:flex; gap:8px; margin-top:14px; }
+  .search input { flex:1; min-width:0; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 15px/1.2 inherit; text-transform:uppercase; }
+  .search input::placeholder { text-transform:none; font-weight:400; color:var(--mute); }
+  .adhoc-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:16px 0 -6px; }
+  .adhoc-head .t { font-size:13px; color:var(--mute); }
+  .adhoc-head .t b { color:var(--accent); }
+  .adhoc-head .btns { display:flex; gap:6px; }
+  .btn.sm { padding:7px 10px; font-size:13px; }
+  #adhoc .card { border-color:rgba(96,165,250,.55); }
   .lc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:16px; }
   .lc-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
   .seg { display:flex; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:2px; }
@@ -100,6 +109,12 @@
     </div>
   </header>
 
+  <form class="search" id="searchForm" autocomplete="off">
+    <input id="coinIn" list="coinList" placeholder="Search any coin: SOL, ETH, DOGE…" aria-label="Coin symbol" maxlength="12">
+    <datalist id="coinList"></datalist>
+    <button class="btn" type="submit">Analyze</button>
+  </form>
+
   <div class="status" id="status"></div>
 
   <div class="settings" id="settings">
@@ -116,6 +131,7 @@
     <button class="btn ghost" id="clearTok">Remove token</button>
   </div>
 
+  <div id="adhoc"></div>
   <div id="banner"></div>
   <div class="cards" id="cards"></div>
   <div class="strip" id="strip"></div>
@@ -145,9 +161,10 @@ const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
 const usd = v => v == null ? "—" : v >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round(v / 1e3) + "K";
 const zone = z => Math.abs(z.high / z.low - 1) < 0.0005 ? money(z.mid) : money(z.low) + "–" + money(z.high);
 const PRODUCTS = { BTC: "BTC-USD", XRP: "XRP-USD" };
+const BASE = new Set(Object.keys(PRODUCTS));
 const OWNER = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : "nestalla";
 const REPO = location.pathname.split("/").filter(Boolean)[0] || "cryptobot";
-let FC = null, HIST = [], TAB = "BTC";
+let FC = null, HIST = [], TAB = "BTC", ADHOC = null;
 
 // ---------- token storage (this browser only)
 const store = {
@@ -250,6 +267,7 @@ function card(coin, d) {
     ${maBox(d.moving_averages, d.price)}
     ${(d.risks||[]).length ? "<h3>Risk</h3>" + d.risks.map(r => `<div class="risk">${esc(r)}</div>`).join("") : ""}
     ${(d.data_notes||[]).length ? `<div class="note">${esc(d.data_notes.join(" · "))}</div>` : ""}
+    ${d.model_report ? `<div class="note">Model for ${coin}: trained on ${(d.model_report.rows || 0).toLocaleString()} hours${d.model_report.walk_forward_hit != null ? ` · tested hit rate ${pct(d.model_report.walk_forward_hit)} vs always-UP ${pct(d.model_report.always_up_hit)}` : ""} · ${d.model_report.passed ? "beat the baselines" : (d.model_report.note || "did not beat the baselines — unproven")}</div>` : ""}
     ${prev}
   </div>`;
 }
@@ -290,9 +308,19 @@ async function livePrice(coin) {
   return null;
 }
 
+function coinData(coin) {
+  if (ADHOC && ADHOC.sym === coin) return (ADHOC.result && ADHOC.result.data) || {};
+  return (FC && FC.coins[coin]) || {};
+}
+
+function allCards() {
+  const list = FC ? Object.entries(FC.coins) : [];
+  if (ADHOC && ADHOC.result && ADHOC.result.data) list.unshift([ADHOC.sym, ADHOC.result.data]);
+  return list;
+}
+
 async function tickLive() {
-  if (!FC) return;
-  for (const [coin, d] of Object.entries(FC.coins)) {
+  for (const [coin, d] of allCards()) {
     if (!d.call || !$("live-" + coin)) continue;
     const px = await livePrice(coin);
     if (px != null) {
@@ -305,8 +333,7 @@ async function tickLive() {
 }
 
 function tickClock() {
-  if (!FC) return;
-  for (const [coin, d] of Object.entries(FC.coins)) {
+  for (const [coin, d] of allCards()) {
     const el = $("left-" + coin); if (!el || !d.target_time_utc) continue;
     const ms = Date.parse(d.target_time_utc) - Date.now();
     el.textContent = ms <= 0 ? "grading…" : `${Math.floor(ms / 3.6e6)}h ${Math.floor(ms % 3.6e6 / 6e4)}m`;
@@ -318,51 +345,152 @@ const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const gh = (path, opts = {}) => fetch(API + path, { ...opts, headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + store.get(), ...(opts.headers || {}) } });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function runNow() {
-  if (!store.get()) { $("settings").style.display = "block"; status("Add your GitHub token once to use Run now (steps below)."); return; }
-  $("runBtn").disabled = true;
+async function dispatchRun(inputs, label, isReady, btn) {
+  if (!store.get()) { $("settings").style.display = "block"; status("Add your GitHub token once to run analyses (steps below)."); return false; }
+  if (btn) btn.disabled = true;
   const started = Date.now();
   try {
-    status("Starting a fresh forecast on GitHub…");
-    const r = await gh("/actions/workflows/forecast.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { kind: "manual" } }) });
+    status(`Starting ${label} on GitHub…`);
+    const r = await gh("/actions/workflows/forecast.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs }) });
     if (r.status === 401 || r.status === 403) throw new Error("GitHub refused the token. Check it has Actions: Read and write on cryptobot, or create a new one (⚙).");
     if (r.status !== 204) throw new Error(`GitHub returned ${r.status}.`);
-
     let run = null;
     for (let i = 0; i < 90; i++) {            // up to ~15 min
       await sleep(10000);
       const list = await gh("/actions/workflows/forecast.yml/runs?per_page=5").then(x => x.json()).catch(() => null);
       run = (list?.workflow_runs || []).find(w => Date.parse(w.created_at) >= started - 60000) || run;
       const secs = Math.round((Date.now() - started) / 1000);
-      if (!run) { status(`Waiting for GitHub to start the run… ${secs}s`); continue; }
+      if (!run) { status(`Waiting for GitHub to start ${label}… ${secs}s`); continue; }
       if (run.status !== "completed") {
-        status(`Running: fetching prices, news and scoring the model… ${secs}s · <a href="${run.html_url}" target="_blank" rel="noopener">watch on GitHub</a>${run.status === "queued" ? " (queued behind another run)" : ""}`);
+        status(`Running ${label}: prices, news, model… ${secs}s · <a href="${run.html_url}" target="_blank" rel="noopener">watch on GitHub</a>${run.status === "queued" ? " (queued behind another run)" : ""}`);
         continue;
       }
       if (run.conclusion !== "success") throw new Error(`The run ended with "${run.conclusion}". <a href="${run.html_url}" target="_blank" rel="noopener">Open the log</a>`);
       break;
     }
     if (!run || run.status !== "completed") throw new Error("The run is taking longer than usual. It will appear here when it finishes.");
-
     for (let i = 0; i < 24; i++) {            // wait for GitHub Pages to publish (~1 min)
-      status(`Done. Publishing the new forecast… ${Math.round((Date.now() - started) / 1000)}s`);
-      const { fc, hist } = await loadData();
-      if (fc && Date.parse(fc.generated_utc) >= started - 60000) {
-        FC = fc; HIST = hist; render();
-        status(`New forecast ready (${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}).`);
+      status(`Done. Publishing ${label}… ${Math.round((Date.now() - started) / 1000)}s`);
+      if (await isReady(started)) {
+        status(`${label[0].toUpperCase() + label.slice(1)} ready (${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}).`);
         setTimeout(() => status(""), 8000);
-        return;
+        return true;
       }
       await sleep(10000);
     }
     throw new Error("The run finished but the page hasn't updated yet. Reload in a minute.");
   } catch (e) {
     status(e.message, true);
+    return false;
   } finally {
-    $("runBtn").disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 
+function runNow() {
+  return dispatchRun({ kind: "manual" }, "a fresh BTC/XRP forecast", async started => {
+    const { fc, hist } = await loadData();
+    if (fc && Date.parse(fc.generated_utc) >= started - 60000) { FC = fc; HIST = hist; render(); return true; }
+    return false;
+  }, $("runBtn"));
+}
+
+// ---------- search any coin (on demand; not tracked, not emailed)
+const adhocStore = {
+  get() { try { return localStorage.getItem("cb_adhoc") || ""; } catch { return ""; } },
+  set(v) { try { localStorage.setItem("cb_adhoc", v); } catch {} },
+  del() { try { localStorage.removeItem("cb_adhoc"); } catch {} },
+};
+let COIN_LIST = null;
+
+async function loadCoinList() {
+  try {
+    const r = await fetch("https://api.exchange.coinbase.com/products"); if (!r.ok) return;
+    const all = await r.json();
+    COIN_LIST = new Set(all.filter(p => p.quote_currency === "USD" && p.status === "online" && !p.trading_disabled).map(p => p.base_currency));
+    $("coinList").innerHTML = [...COIN_LIST].sort().map(c => `<option value="${esc(c)}">`).join("");
+  } catch {}
+}
+
+async function fetchAdhoc(sym) {
+  return fetch(`data/adhoc/${encodeURIComponent(sym)}.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+}
+
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 6e4);
+  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+}
+
+function renderAdhoc() {
+  const box = $("adhoc");
+  if (!ADHOC) { box.innerHTML = ""; return; }
+  const { sym, result, running } = ADHOC;
+  const fresh = result && !result.error && result.data;
+  const head = `<div class="adhoc-head">
+      <div class="t">Search result · <b>${esc(sym)}</b>${fresh ? ` · made ${esc(result.run_time_manila)} (${ago(result.generated_utc)}) · for ${esc(result.target_time_manila)}` : ""}</div>
+      <div class="btns"><button class="btn ghost sm" id="adhocRefresh" ${running ? "disabled" : ""}>Refresh</button><button class="btn ghost sm" id="adhocRemove" aria-label="Remove ${esc(sym)}">✕ Remove</button></div>
+    </div>`;
+  let body;
+  if (fresh) body = card(sym, result.data);
+  else body = `<div class="card" data-coin="${esc(sym)}">
+      <div class="top"><span class="coin">${esc(sym)}</span><span class="price">live</span></div>
+      <div class="note" style="margin:6px 0 10px">${result && result.error ? `Analysis failed: ${esc(result.error)}` :
+        running ? "Running the full analysis (forecast, reasons, MVRV, levels, liquidity). This takes about 3–6 minutes the first time." :
+        store.get() ? "Tap Refresh to run the full analysis." : "The live chart works now. Add your GitHub token (⚙) to get the full analysis with the 12-hour forecast."}</div>
+      ${liveBlock(sym)}
+    </div>`;
+  box.innerHTML = head + `<div class="cards">${body}</div>`;
+  $("adhocRemove").onclick = removeAdhoc;
+  $("adhocRefresh").onclick = () => runAdhoc(sym);
+  drawLive(sym); tickLive();
+}
+
+function setAdhocResult(sym, res) {
+  if (!ADHOC || ADHOC.sym !== sym) return;
+  ADHOC.result = res;
+  if (res && res.daily_history && res.daily_history.length) LC.long[sym] = res.daily_history;
+  renderAdhoc();
+}
+
+async function runAdhoc(sym) {
+  if (!ADHOC || ADHOC.sym !== sym || ADHOC.running) return;
+  ADHOC.running = true; renderAdhoc();
+  await dispatchRun({ kind: "manual", coin: sym }, `the ${sym} analysis`, async started => {
+    const res = await fetchAdhoc(sym);
+    if (res && Date.parse(res.generated_utc) >= started - 60000) { setAdhocResult(sym, res); return true; }
+    return false;
+  });
+  if (ADHOC && ADHOC.sym === sym) { ADHOC.running = false; renderAdhoc(); }
+}
+
+async function showAdhoc(sym, autoRun) {
+  if (ADHOC && ADHOC.sym !== sym && !BASE.has(ADHOC.sym)) delete PRODUCTS[ADHOC.sym];
+  ADHOC = { sym, result: null, running: false };
+  adhocStore.set(sym);
+  PRODUCTS[sym] = sym + "-USD";
+  LC.tf[sym] = LC.tf[sym] || "H";
+  renderAdhoc();
+  loadLive(sym);
+  const res = await fetchAdhoc(sym);
+  if (res) setAdhocResult(sym, res);
+  const stale = !res || res.error || Date.now() - Date.parse(res.generated_utc) > 30 * 6e4;
+  if (autoRun && stale && store.get()) runAdhoc(sym);
+}
+
+function removeAdhoc() {
+  if (ADHOC && !BASE.has(ADHOC.sym)) delete PRODUCTS[ADHOC.sym];
+  ADHOC = null; adhocStore.del(); renderAdhoc(); status("");
+}
+
+$("searchForm").onsubmit = e => {
+  e.preventDefault();
+  const sym = $("coinIn").value.trim().toUpperCase().replace(/[-/ ]?USDT?$/, "").replace(/[^A-Z0-9]/g, "");
+  if (!sym) return;
+  if (BASE.has(sym)) { document.querySelector(`#cards .card[data-coin="${sym}"]`)?.scrollIntoView({ behavior: "smooth" }); return; }
+  if (COIN_LIST && !COIN_LIST.has(sym)) { status(`${esc(sym)} isn't traded against USD on Coinbase. Try another symbol.`, true); return; }
+  $("coinIn").value = ""; $("coinIn").blur(); status("");
+  showAdhoc(sym, true);
+};
 
 // ---------- live candlestick charts (one per coin card; Coinbase public data, no key)
 const LC = { long: {}, daily: {}, hourly: {}, loaded: {}, tf: { BTC: "H", XRP: "H" }, hover: {} };
@@ -435,7 +563,7 @@ function drawLive(coin) {
   if (!daily || !daily.length) { svg.setAttribute("viewBox", "0 0 360 60"); svg.innerHTML = `<text x="8" y="34" font-size="13" fill="#8a93a3">${LC.loaded[coin] === false ? "Live data unavailable right now (Coinbase did not respond)." : "Loading live candles…"}</text>`; return; }
   const all = aggregate(daily, tf);
   const closes = all.map(x => x.c);
-  const dma = ((FC && FC.coins[coin]) || {}).moving_averages || {};
+  const dma = coinData(coin).moving_averages || {};
   // 7 Days view: daily 50/100 MAs as flat lines (as before); other views: MAs of that timeframe
   let m50, m100;
   if (tf === "H") { m50 = closes.map(() => dma.ma50 ?? null); m100 = closes.map(() => dma.ma100 ?? null); }
@@ -456,7 +584,7 @@ function drawLive(coin) {
   const pw = W - L - R, step = pw / n, cw = Math.max(1.5, Math.min(14, step * 0.68));
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h));
   [...s50, ...s100].forEach(v => { if (v != null && v > lo * 0.85 && v < hi * 1.15) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const d = (FC && FC.coins[coin]) || {};
+  const d = coinData(coin);
   const R1 = (d.resistances || [])[0], S1 = (d.supports || [])[0], lq = d.liquidity || {};
   const last = bars[bars.length - 1].c;
   [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && z.mid > lo * 0.97 && z.mid < hi * 1.03) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
@@ -540,7 +668,7 @@ async function liveTick() {
   }
 }
 
-$("cards").addEventListener("click", e => {
+document.addEventListener("click", e => {
   const seg = e.target.closest(".seg[data-coin]"), v = e.target.dataset.v;
   if (!seg || !v) return;
   const coin = seg.dataset.coin; LC.tf[coin] = v; LC.hover[coin] = null;
@@ -548,7 +676,9 @@ $("cards").addEventListener("click", e => {
   drawLive(coin);
 });
 window.addEventListener("resize", () => drawLive());
-fetch("data/daily_history.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).then(j => { LC.long = j || {}; drawLive(); }).catch(() => {});
+loadCoinList();
+{ const saved = adhocStore.get(); if (saved && !BASE.has(saved)) showAdhoc(saved, false); }
+fetch("data/daily_history.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).then(j => { LC.long = { ...LC.long, ...(j || {}) }; drawLive(); }).catch(() => {});
 Object.keys(PRODUCTS).forEach(loadLive);
 setInterval(liveTick, 10000);
 setInterval(() => Object.keys(PRODUCTS).forEach(loadLive), 5 * 60 * 1000);

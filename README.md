@@ -55,6 +55,14 @@ emailed, are marked "Run now" in the history, and count in the hit rate.
 The page also shows the live price every 30 seconds, the move since the forecast and whether the
 call is currently winning, time left, RSI 1h/4h, MVRV, and a 3-day chart with the liquidity zones.
 
+## Search any coin
+
+Type any Coinbase-listed symbol (SOL, ETH, DOGE…) in the search box at the top and tap **Analyze**.
+The live chart appears at once; the full analysis (12-hour forecast, reasons, RSI, MVRV, 50/100 MAs,
+volume, resistance/support, liquidity) runs on GitHub in about 3–6 minutes the first time and is shown
+above BTC and XRP. Searched coins are never emailed or added to the hit rate. **✕ Remove** returns to
+BTC and XRP only. Results are saved in `docs/data/adhoc/<COIN>.json`; a coin's model is reused for 7 days.
+
 ## How it works
 
 ```

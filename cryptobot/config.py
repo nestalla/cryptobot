@@ -55,3 +55,12 @@ HOLDOUT_DAYS = 90                   # untouched final test period
 
 HTTP_TIMEOUT = 20
 USER_AGENT = "CryptoBot/1.0 (+https://github.com/nestalla/cryptobot)"
+
+
+def coin_cfg(sym: str) -> dict:
+    """Settings for any Coinbase-listed coin (BTC/XRP use the table above)."""
+    sym = sym.upper()
+    if sym in COINS:
+        return COINS[sym]
+    return {"coinbase": f"{sym}-USD", "kraken": f"{sym}USD", "okx_swap": f"{sym}-USDT-SWAP",
+            "okx_ccy": sym, "bybit": f"{sym}USDT", "history_start": "2022-01-01"}

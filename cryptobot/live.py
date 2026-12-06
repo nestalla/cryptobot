@@ -135,7 +135,8 @@ def score_headlines(heads: list[dict]) -> list[dict]:
 
 
 def news_signals(heads: list[dict], coin: str) -> tuple[dict, list[dict]]:
-    rel = [h for h in heads if coin in h["coins"] or "market" in h["coins"]]
+    sym_re = re.compile(rf"\b{re.escape(coin)}\b", re.I)
+    rel = [h for h in heads if coin in h["coins"] or "market" in h["coins"] or sym_re.search(h["title"])]
     if not rel:
         return {"news_count": 0}, []
     w = np.array([3 if h["impact"] == "high" else 2 if h["impact"] == "medium" else 1 for h in rel], float)
@@ -145,7 +146,7 @@ def news_signals(heads: list[dict], coin: str) -> tuple[dict, list[dict]]:
         "news_count": len(rel),
         "news_sentiment": float((w * s).sum() / w.sum()),
         "news_high_impact": len(high),
-        "news_coin_specific": sum(1 for h in rel if coin in h["coins"]),
+        "news_coin_specific": sum(1 for h in rel if coin in h["coins"] or sym_re.search(h["title"])),
     }
     if coin == "XRP":
         out["xrp_legal_etf_flag"] = int(any(re.search(r"\b(sec|etf|court|ruling|lawsuit)\w*", h["title"], re.I) for h in rel if "XRP" in h["coins"]))

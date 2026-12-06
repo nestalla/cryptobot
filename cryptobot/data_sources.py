@@ -77,7 +77,7 @@ def _kraken_candles(pair: str) -> pd.DataFrame:
 def load_candles(coin: str, now: datetime | None = None) -> pd.DataFrame:
     """Cached hourly candles indexed by candle START time (UTC). Only complete candles.
     Updates the CSV cache in data/ incrementally."""
-    cfg = config.COINS[coin]
+    cfg = config.coin_cfg(coin)
     now = now or datetime.now(timezone.utc)
     last_complete_start = now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -131,7 +131,7 @@ def _kraken_book(pair: str):
 
 def fetch_order_book(coin: str) -> dict | None:
     """Combined Coinbase + Kraken book. Returns {'bids': [(price, size)], 'asks': [...], 'sources': [...]}"""
-    cfg = config.COINS[coin]
+    cfg = config.coin_cfg(coin)
     bids, asks, sources = [], [], []
     for name, fn, arg in (("coinbase", _coinbase_book, cfg["coinbase"]), ("kraken", _kraken_book, cfg["kraken"])):
         try:
@@ -192,7 +192,7 @@ def _bybit_derivs(cfg) -> dict:
 
 
 def fetch_derivatives(coin: str) -> dict | None:
-    cfg = config.COINS[coin]
+    cfg = config.coin_cfg(coin)
     for fn in (_okx_derivs, _bybit_derivs):
         try:
             return fn(cfg)

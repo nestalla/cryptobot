@@ -10,6 +10,10 @@ on:
         description: "manual = on-demand from the page (no email); scheduled = full run with email"
         required: false
         default: manual
+      coin:
+        description: "Any Coinbase coin symbol (e.g. SOL) for an on-demand analysis from the page's search box. Leave empty for BTC/XRP."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -48,8 +52,10 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           RUN_KIND: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.kind || 'manual' }}
+          COIN: ${{ inputs.coin }}
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: python -m cryptobot.run_forecast
+        run: |
+          if [ -n "$COIN" ]; then python -m cryptobot.adhoc; else python -m cryptobot.run_forecast; fi
 
       - name: Save results
         run: |

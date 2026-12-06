@@ -114,6 +114,83 @@ def volume_stats(c: pd.DataFrame) -> dict:
 
 
 # --------------------------------------------------------------------------- main
+def analyze_coin(coin, f, c, bundle, validated, heads, events, now, log_live=True):
+    """Full card for one coin: forecast, reasons, levels, liquidity, MAs, volume, RSI, MVRV."""
+    d = {"data_notes": []}
+    t = f.index.max()
+    if t < pd.Timestamp(now) - pd.Timedelta(hours=3):
+        d["data_notes"].append(f"Latest price is from {manila(t)}; data may be stale")
+    price = float(c["close"].iloc[-1])
+
+    # live signals (logged for future training; shown on the card)
+    book = ds.fetch_order_book(coin)
+    derivs = ds.fetch_derivatives(coin) or {}
+    if not book:
+        d["data_notes"].append("Order book unavailable")
+    if not derivs:
+        d["data_notes"].append("Derivatives data unavailable")
+    bsig, blevels = live.book_signals(book, price)
+    lsig, llevels = live.liquidation_levels(c, price, derivs.get("oi_change_24h"))
+    nsig, high_news = live.news_signals(heads, coin)
+    csig, cal_inside = live.calendar_signals(events, t)
+    live_row = {"t": t.isoformat(), "coin": coin, **bsig, **lsig, **nsig, **csig,
+                **{k: v for k, v in derivs.items() if k != "source"}}
+    if log_live:
+        live.log_live_row(live_row)
+
+    row = f.loc[[t]].drop(columns=["label", "future_ret"], errors="ignore")
+    for k, v in live_row.items():
+        if k not in ("t", "coin"):
+            row[f"live_{k}"] = v
+    p, contrib = model.predict(bundle, row)
+    call_up = p >= 0.5
+    mas = daily_mas(c, price)
+    ma_levels = [(mas[k], f"{k[2:]}-day MA") for k in ("ma50", "ma100") if k in mas]
+    # structure (swings, volume zones, round numbers, MAs) -> resistance / support
+    res_list, sup_list = live.display_zones(c, price, ma_levels)
+    res, sup = (res_list[0] if res_list else None), (sup_list[0] if sup_list else None)
+    # liquidity (order-book walls, estimated liquidations) -> upper / lower band
+    liq_levels = blevels + llevels
+    liq_up = features.zone_list(price, liq_levels, True, 1, band=0.004, max_dist=0.10)
+    liq_dn = features.zone_list(price, liq_levels, False, 1, band=0.004, max_dist=0.10)
+    liquidity = {"upper": liq_up[0] if liq_up else None, "lower": liq_dn[0] if liq_dn else None}
+
+    risks = [f"{e['title']} at {manila(e['time'], short=True)} Manila, inside this window" for e in cal_inside]
+    risks += [f"High-impact news: {h['title']}" for h in high_news[:2]]
+    if derivs.get("funding_rate") is not None and abs(derivs["funding_rate"]) > 0.0005:
+        side = "longs" if derivs["funding_rate"] > 0 else "shorts"
+        risks.append(f"Funding rate {derivs['funding_rate'] * 100:.3f}%: {side} crowded, squeeze risk")
+
+    d.update({
+        "price": price,
+        "run_time_utc": t.isoformat(),
+        "prob_up": round(p, 4),
+        "call": "UP" if call_up else "DOWN",
+        "prob_call": round(p if call_up else 1 - p, 4),
+        "strength": explain.strength(p),
+        "reasons": explain.top_reasons(row.iloc[0].reindex(bundle["columns"]), contrib, bundle["columns"], call_up),
+        "resistance": res,
+        "support": sup,
+        "resistances": res_list,
+        "supports": sup_list,
+        "moving_averages": mas,
+        "liquidity": liquidity,
+        "risks": risks,
+        "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
+        "model_validated": validated,
+        "volume": volume_stats(c),
+        "rsi_1h": _clean(f.at[t, "rsi14"]),
+        "rsi_4h": _clean(f.at[t, "rsi14_4h"]),
+        "mvrv": _clean(f.at[t, "mvrv"]) if "mvrv" in f else None,
+        "mvrv_zone": explain.mvrv_zone(f.at[t, "mvrv"]) if "mvrv" in f and pd.notna(f.at[t, "mvrv"]) else None,
+        "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
+        "chart": [[ts.isoformat(), round(float(v), 6)] for ts, v in
+                  c["close"].tail(168).set_axis(c.index[-168:] + pd.Timedelta(hours=1)).items()],
+    })
+
+    return d, t, p
+
+
 def run():
     now = datetime.now(timezone.utc)
     kind = os.environ.get("RUN_KIND", "scheduled")
@@ -135,83 +212,13 @@ def run():
 
     for coin in config.COINS:
         f, bundle = feats[coin], model.load(coin)
-        d = {"data_notes": []}
-        out["coins"][coin] = d
         if not len(f) or bundle is None:
-            d["data_notes"].append("No price data or model available; skipped this run")
+            out["coins"][coin] = {"data_notes": ["No price data or model available; skipped this run"]}
             continue
-        t = f.index.max()
-        if t < pd.Timestamp(now) - pd.Timedelta(hours=3):
-            d["data_notes"].append(f"Latest price is from {manila(t)}; data may be stale")
-        run_t = t if run_t is None else max(run_t, t)
-        c = candles[coin]
-        price = float(c["close"].iloc[-1])
-
-        # live signals (logged for future training; shown on the card)
-        book = ds.fetch_order_book(coin)
-        derivs = ds.fetch_derivatives(coin) or {}
-        if not book:
-            d["data_notes"].append("Order book unavailable")
-        if not derivs:
-            d["data_notes"].append("Derivatives data unavailable")
-        bsig, blevels = live.book_signals(book, price)
-        lsig, llevels = live.liquidation_levels(c, price, derivs.get("oi_change_24h"))
-        nsig, high_news = live.news_signals(heads, coin)
-        csig, cal_inside = live.calendar_signals(events, t)
-        live_row = {"t": t.isoformat(), "coin": coin, **bsig, **lsig, **nsig, **csig,
-                    **{k: v for k, v in derivs.items() if k != "source"}}
-        live.log_live_row(live_row)
-
-        row = f.loc[[t]].drop(columns=["label", "future_ret"], errors="ignore")
-        for k, v in live_row.items():
-            if k not in ("t", "coin"):
-                row[f"live_{k}"] = v
-        p, contrib = model.predict(bundle, row)
-        call_up = p >= 0.5
-        mas = daily_mas(c, price)
-        ma_levels = [(mas[k], f"{k[2:]}-day MA") for k in ("ma50", "ma100") if k in mas]
-        # structure (swings, volume zones, round numbers, MAs) -> resistance / support
-        res_list, sup_list = live.display_zones(c, price, ma_levels)
-        res, sup = (res_list[0] if res_list else None), (sup_list[0] if sup_list else None)
-        # liquidity (order-book walls, estimated liquidations) -> upper / lower band
-        liq_levels = blevels + llevels
-        liq_up = features.zone_list(price, liq_levels, True, 1, band=0.004, max_dist=0.10)
-        liq_dn = features.zone_list(price, liq_levels, False, 1, band=0.004, max_dist=0.10)
-        liquidity = {"upper": liq_up[0] if liq_up else None, "lower": liq_dn[0] if liq_dn else None}
-
-        risks = [f"{e['title']} at {manila(e['time'], short=True)} Manila, inside this window" for e in cal_inside]
-        risks += [f"High-impact news: {h['title']}" for h in high_news[:2]]
-        if derivs.get("funding_rate") is not None and abs(derivs["funding_rate"]) > 0.0005:
-            side = "longs" if derivs["funding_rate"] > 0 else "shorts"
-            risks.append(f"Funding rate {derivs['funding_rate'] * 100:.3f}%: {side} crowded, squeeze risk")
-
         validated = bool(reports.get(coin, {}).get("passed", False))
-        d.update({
-            "price": price,
-            "run_time_utc": t.isoformat(),
-            "prob_up": round(p, 4),
-            "call": "UP" if call_up else "DOWN",
-            "prob_call": round(p if call_up else 1 - p, 4),
-            "strength": explain.strength(p),
-            "reasons": explain.top_reasons(row.iloc[0].reindex(bundle["columns"]), contrib, bundle["columns"], call_up),
-            "resistance": res,
-            "support": sup,
-            "resistances": res_list,
-            "supports": sup_list,
-            "moving_averages": mas,
-            "liquidity": liquidity,
-            "risks": risks,
-            "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
-            "model_validated": validated,
-            "volume": volume_stats(c),
-            "rsi_1h": _clean(f.at[t, "rsi14"]),
-            "rsi_4h": _clean(f.at[t, "rsi14_4h"]),
-            "mvrv": _clean(f.at[t, "mvrv"]) if "mvrv" in f else None,
-            "mvrv_zone": explain.mvrv_zone(f.at[t, "mvrv"]) if "mvrv" in f and pd.notna(f.at[t, "mvrv"]) else None,
-            "target_time_utc": (t + pd.Timedelta(hours=config.HORIZON_H)).isoformat(),
-            "chart": [[ts.isoformat(), round(float(v), 6)] for ts, v in
-                      c["close"].tail(168).set_axis(c.index[-168:] + pd.Timedelta(hours=1)).items()],
-        })
+        d, t, p = analyze_coin(coin, f, candles[coin], bundle, validated, heads, events, now)
+        out["coins"][coin] = d
+        run_t = t if run_t is None else max(run_t, t)
 
         prev = hist[(hist["coin"] == coin) & (hist["status"] == "scored")].tail(1)
         if len(prev):
