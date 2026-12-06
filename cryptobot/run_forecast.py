@@ -191,9 +191,28 @@ def analyze_coin(coin, f, c, bundle, validated, heads, events, now, log_live=Tru
     return d, t, p
 
 
+def _slot_start(now: datetime) -> pd.Timestamp:
+    """Start of the current 12h forecast slot: 05:00 or 17:00 UTC (1 PM / 1 AM Manila)."""
+    ts = pd.Timestamp(now).floor("h")
+    for back in range(0, 13):
+        cand = ts - pd.Timedelta(hours=back)
+        if cand.hour in (5, 17):
+            return cand
+    return ts
+
+
 def run():
     now = datetime.now(timezone.utc)
     kind = os.environ.get("RUN_KIND", "scheduled")
+    if kind == "scheduled":
+        # The forecast is started on time by an outside timer; GitHub's own (often late) schedule is a
+        # backup. Whichever comes second finds this slot already done and stops, so no double email.
+        h = load_history()
+        done = h[(h["kind"].fillna("scheduled") == "scheduled") &
+                 (pd.to_datetime(h["run_time_utc"], utc=True) >= _slot_start(now))]
+        if len(done):
+            log.info("Scheduled forecast for this slot already done (%s); skipping.", done["run_time_utc"].iloc[-1])
+            return None
     candles, feats = pipeline.load_all(now)
 
     if any(model.load(c) is None for c in config.COINS):
