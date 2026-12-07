@@ -619,19 +619,20 @@ async function fetchDaily(coin) {
   return [...rows.values()].sort((a, b) => a.t - b.t);
 }
 
-async function fetchQuarter(coin) {   // 15-minute candles, last ~75 hours
-  const end = Date.now(), start = end - 299 * 9e5;
-  const url = `https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/candles?granularity=900&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`;
-  const r = await fetch(url); if (!r.ok) return [];
-  return (await r.json()).map(([t, l, h, o, c, v]) => ({ t: t * 1000, o, h, l, c, v })).sort((a, b) => a.t - b.t);
+async function fetchCandles(coin, gran, pages) {   // newest pages first; 300 candles per request
+  const rows = new Map(); let end = Date.now();
+  for (let i = 0; i < pages; i++) {
+    const start = end - 299 * gran * 1000;
+    const url = `https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/candles?granularity=${gran}&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`;
+    const r = await fetch(url); if (!r.ok) break;
+    const data = await r.json(); if (!data.length) break;
+    data.forEach(([t, l, h, o, c, v]) => rows.set(t * 1000, { t: t * 1000, o, h, l, c, v }));
+    end = start - gran * 1000;
+  }
+  return [...rows.values()].sort((x, y) => x.t - y.t);
 }
-
-async function fetchHourly(coin) {
-  const end = Date.now(), start = end - 170 * 36e5;
-  const url = `https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/candles?granularity=3600&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`;
-  const r = await fetch(url); if (!r.ok) return [];
-  return (await r.json()).map(([t, l, h, o, c, v]) => ({ t: t * 1000, o, h, l, c, v })).sort((a, b) => a.t - b.t);
-}
+const fetchQuarter = coin => fetchCandles(coin, 900, 2);   // 15-minute candles, ~6 days
+const fetchHourly = coin => fetchCandles(coin, 3600, 2);   // hourly candles, ~25 days
 
 function periodStart(t, tf) {
   if (tf === "Q") return Math.floor(t / 9e5) * 9e5;
@@ -727,7 +728,7 @@ function drawLive(coin) {
   const dma = coinData(coin).moving_averages || {};
   // 7 Days view: daily 50/100 MAs as flat lines (as before); other views: MAs of that timeframe
   let m50, m100;
-  if (tf === "H" || tf === "Q") { m50 = closes.map(() => dma.ma50 ?? null); m100 = closes.map(() => dma.ma100 ?? null); }
+  if (tf === "H" || tf === "Q") { m50 = sma(closes, 50); m100 = sma(closes, 100); }
   else {
     // merge long free history (older days) with Coinbase closes (recent days) so 50/100-week and -month MAs exist
     const merged = new Map((LC.long[coin] || []).map(([d0, c]) => [Date.parse(d0 + "T00:00:00Z"), c]));
@@ -772,9 +773,8 @@ function drawLive(coin) {
     g += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1"/>
       <rect x="${x - cw / 2}" y="${Y(Math.max(b.o, b.c))}" width="${cw}" height="${Math.max(1, Math.abs(Y(b.o) - Y(b.c)))}" fill="${col}"/>`; });
   const line = (arr, col) => { const pts = arr.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");
-    if (pts) g += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.4"${tf === "H" || tf === "Q" ? ' stroke-dasharray="4 3"' : ""}/>`; };
+    if (pts) g += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.4"/>`; };
   line(s50, "#c084fc"); line(s100, "#f472b6");
-  if (tf === "H" || tf === "Q") [[dma.ma50, "MA50"], [dma.ma100, "MA100"]].forEach(([v, nm], k) => { if (v != null) lab(v, `${nm} ${money(v)}`, k ? "#f472b6" : "#c084fc"); });
   g += `<line x1="${L}" x2="${W - R}" y1="${Y(last)}" y2="${Y(last)}" stroke="#e9ecf1" stroke-dasharray="2 3" stroke-width=".8"/>
     <rect x="${W - R + 2}" y="${Y(last) - 8}" width="${R - 4}" height="16" rx="3" fill="#e9ecf1"/><text x="${W - R + 6}" y="${Y(last) + 4}" font-size="10.5" font-weight="700" fill="#0f1115">${money(last)}</text>`;
   // keep level labels clear of the price tag and of each other; drop axis ticks they would cover
@@ -792,8 +792,8 @@ function drawLive(coin) {
   svg.innerHTML = g;
   const lastI = bars.length - 1, maChip = (v, nm, col) => v == null ? `<span class="chip">${nm} —</span>` :
     `<span class="chip" style="border-color:${col};color:${col}">${nm} ${money(v)} · price ${last >= v ? "+" : ""}${((last / v - 1) * 100).toFixed(1)}%${v > hi ? " ↑" : v < lo ? " ↓" : ""}</span>`;
-  const unit = { Q: "day", H: "day", D: "day", W: "week", M: "month" }[tf];
-  $("lcMa-" + coin).innerHTML = maChip(s50[lastI], `50-${unit} MA`, "#c084fc") + maChip(s100[lastI], `100-${unit} MA`, "#f472b6");
+  const maName = n => tf === "Q" ? `${n} × 15-min MA (${n === 50 ? "12½" : "25"} h)` : `${n}-${{ H: "hour", D: "day", W: "week", M: "month" }[tf]} MA`;
+  $("lcMa-" + coin).innerHTML = maChip(s50[lastI], maName(50), "#c084fc") + maChip(s100[lastI], maName(100), "#f472b6");
   const offOther = offChart.filter(x => !/MA(50|100)/.test(x));
   $("lcOff-" + coin).innerHTML = offOther.length ? "Outside this view: " + offOther.join(" · ") : "";
   const prev = all.length > 1 ? all[all.length - 2].c : last, ch = last / prev - 1;
