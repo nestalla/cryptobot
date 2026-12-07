@@ -186,6 +186,19 @@ def price_features(c: pd.DataFrame) -> pd.DataFrame:
     for k, v in cols.items():
         f[k] = v
 
+    # higher-timeframe trend context (daily ≈ 24 hourly bars), so a rally inside an
+    # uptrend is not read the same way as a bounce inside a downtrend
+    e20, e50 = ema(close, 20), ema(close, 50)
+    d20, d50 = ema(close, 20 * 24), ema(close, 50 * 24)
+    f["px_vs_d20"] = close / d20 - 1
+    f["px_vs_d50"] = close / d50 - 1
+    f["d20_slope"] = d20.pct_change(24)
+    f["ret_168h"] = close.pct_change(168)
+    f["ret_720h"] = close.pct_change(720)
+    f["dd_30d"] = close / df["high"].rolling(720).max() - 1
+    f["trend_1h"] = np.sign(close - e20) + np.sign(e20 - e50) + np.sign(e20.diff(5))
+    f["trend_1d"] = np.sign(close - d20) + np.sign(d20 - d50) + np.sign(d20.diff(24))
+
     # time
     f["hour"] = f.index.hour
     f["dow"] = f.index.dayofweek

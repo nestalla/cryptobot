@@ -31,7 +31,7 @@ def _model_for(coin: str, f: pd.DataFrame) -> tuple[dict, dict]:
     if path.exists() and rep_path.exists():
         rep = json.loads(rep_path.read_text())
         age = pd.Timestamp.now(tz="UTC") - pd.Timestamp(rep["trained_utc"])
-        if age < pd.Timedelta(days=MODEL_MAX_AGE_DAYS):
+        if age < pd.Timedelta(days=MODEL_MAX_AGE_DAYS) and rep.get("version") == model.MODEL_VERSION:
             return joblib.load(path), rep
     try:
         rep = model.train_coin(coin, f)
@@ -45,7 +45,7 @@ def _model_for(coin: str, f: pd.DataFrame) -> tuple[dict, dict]:
         joblib.dump({"model": m, "calibrator": calib, "columns": cols, "medians": data[cols].median(),
                      "backend": model.BACKEND}, path)
         rep = {"coin": coin, "trained_utc": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-               "rows": int(len(data)), "passed": False, "note": "too little history to test the model"}
+               "rows": int(len(data)), "passed": False, "version": model.MODEL_VERSION, "note": "too little history to test the model"}
     rep_path.write_text(json.dumps(rep, default=str))
     return joblib.load(path), rep
 

@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.isotonic import IsotonicRegression
 
 from . import config
 from .features import model_columns
@@ -25,6 +24,9 @@ except Exception:  # noqa: BLE001
     BACKEND = "sklearn"
 
 
+MODEL_VERSION = 2  # 2: higher-timeframe trend features + smooth calibration
+
+
 def _new_model():
     if BACKEND == "lightgbm":
         return lgb.LGBMClassifier(
@@ -34,6 +36,19 @@ def _new_model():
     from sklearn.ensemble import HistGradientBoostingClassifier
 
     return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.03, max_leaf_nodes=15, min_samples_leaf=200)
+
+
+class PlattCalibrator:
+    """Smooth probability calibration (logistic fit on the model's log-odds).
+    Unlike isotonic steps, every small change in the inputs moves the probability."""
+
+    def fit(self, p, y):
+        from sklearn.linear_model import LogisticRegression
+        self.lr = LogisticRegression(C=1.0).fit(_logit(np.asarray(p)).reshape(-1, 1), np.asarray(y))
+        return self
+
+    def predict(self, p):
+        return self.lr.predict_proba(_logit(np.asarray(p, dtype=float)).reshape(-1, 1))[:, 1]
 
 
 def _logit(p):
@@ -119,7 +134,7 @@ def train_coin(coin: str, f: pd.DataFrame) -> dict:
     oos_idx = np.concatenate(oos_idx)
     wf = metrics(oos_p, y[oos_idx], ret_prev[oos_idx])
 
-    calib = IsotonicRegression(y_min=0.02, y_max=0.98, out_of_bounds="clip").fit(oos_p, y[oos_idx])
+    calib = PlattCalibrator().fit(oos_p, y[oos_idx])
 
     # untouched final test period
     m_dev = _new_model().fit(X[dev], y[dev])
@@ -136,6 +151,7 @@ def train_coin(coin: str, f: pd.DataFrame) -> dict:
     passed = _passes(wf) and ho["hit_rate"] > ho["baseline_always_up"]
     return {
         "coin": coin,
+        "version": MODEL_VERSION,
         "trained_utc": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "backend": BACKEND,
         "rows": int(len(data)),

@@ -22,7 +22,13 @@ def describe(name: str, v: float, push_up: bool) -> str | None:
     """One sentence for a feature value. Returns None if the value is missing."""
     if v is None or (isinstance(v, float) and np.isnan(v)):
         return None
+    tiny = {"dxy_chg_1d": 0.0005, "ndx_chg_1d": 0.001, "us10y_chg_1d": 0.005, "mvrv_chg_7d": 0.005,
+            "fear_greed_chg_3d": 0.5, "ret_1h": 0.0005, "ret_4h": 0.001, "ret_12h": 0.002, "ret_24h": 0.002,
+            "ema20_slope": 0.0002, "ema50_slope": 0.0002, "d20_slope": 0.0005, "macd_hist": 1e-5}
+    if name in tiny and abs(v) < tiny[name]:
+        return None  # a change too small to be a real reason (e.g. no dollar data on weekends)
     d = "supports UP" if push_up else "supports DOWN"
+    trend_word = lambda x: "uptrend" if x >= 2 else "downtrend" if x <= -2 else "sideways"
     T = {
         "rsi14": lambda: f"RSI 1h at {v:.0f} ({_rsi_state(v)})",
         "rsi14_4h": lambda: f"RSI 4h at {v:.0f} ({_rsi_state(v)})",
@@ -68,6 +74,14 @@ def describe(name: str, v: float, push_up: bool) -> str | None:
         "mvrv": lambda: f"MVRV at {v:.2f} ({mvrv_zone(v)})",
         "mvrv_chg_7d": lambda: f"MVRV {'up' if v > 0 else 'down'} {abs(v) * 100:.1f}% in 7 days",
         "mvrv_vs_1y": lambda: f"MVRV {abs(v) * 100:.0f}% {'above' if v > 0 else 'below'} its 1-year average",
+        "px_vs_d20": lambda: f"Price {abs(v) * 100:.1f}% {'above' if v > 0 else 'below'} the 20-day average",
+        "px_vs_d50": lambda: f"Price {abs(v) * 100:.1f}% {'above' if v > 0 else 'below'} the 50-day average",
+        "d20_slope": lambda: f"20-day average {'rising' if v > 0 else 'falling'}",
+        "ret_168h": lambda: f"Last 7 days {_pct(v)}",
+        "ret_720h": lambda: f"Last 30 days {_pct(v)}",
+        "dd_30d": lambda: f"{abs(v) * 100:.1f}% below the 30-day high",
+        "trend_1h": lambda: f"Hourly trend: {trend_word(v)}",
+        "trend_1d": lambda: f"Daily trend: {trend_word(v)}",
         "hour": lambda: "Typical move for this time of day",
         "dow": lambda: "Typical move for this day of the week",
         "weekend": lambda: "Weekend trading pattern",
