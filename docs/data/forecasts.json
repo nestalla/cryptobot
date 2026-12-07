@@ -1,19 +1,19 @@
 {
-  "generated_utc": "2026-12-07T09:13:57+00:00",
+  "generated_utc": "2026-12-07T09:26:59+00:00",
   "kind": "manual",
   "coins": {
     "BTC": {
       "data_notes": [],
       "price": 48555.32,
       "run_time_utc": "2026-12-07T09:00:00+00:00",
-      "prob_up": 0.4935,
+      "prob_up": 0.4977,
       "call": "DOWN",
-      "prob_call": 0.5065,
+      "prob_call": 0.5023,
       "strength": "weak",
       "reasons": [
+        "19.0% above the 7-day low: supports DOWN",
         "Last 24 hours +10.6%: supports DOWN",
-        "Price 18.8% below the 30-day busiest price: supports DOWN",
-        "Price near the upper Bollinger band: supports DOWN"
+        "Price 18.8% below the 30-day busiest price: supports DOWN"
       ],
       "resistance": {
         "low": 50000.0,
@@ -103,10 +103,10 @@
           ]
         },
         "lower": {
-          "low": 48373.23755,
-          "high": 48494.625850000004,
-          "mid": 48433.9317,
-          "dist_pct": -0.24999999999999467,
+          "low": 48251.84925,
+          "high": 48373.23755,
+          "mid": 48312.543399999995,
+          "dist_pct": -0.5000000000000115,
           "strength": 1,
           "sources": [
             "buy wall"
@@ -118,23 +118,23 @@
         "High-impact news: Bitcoin ETF assets plunge 21% in a week amid quantum, AI scare"
       ],
       "live": {
-        "book_bid_usd_2pct": 28490790.24315,
-        "book_ask_usd_2pct": 25129984.520831,
-        "book_imbalance_2pct": 0.062677,
-        "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 6005239.963857,
+        "book_bid_usd_2pct": 27703269.949606,
+        "book_ask_usd_2pct": 29039734.862253,
+        "book_imbalance_2pct": -0.023553,
+        "bid_wall_dist_pct": -0.375,
+        "bid_wall_usd": 10233769.313173,
         "ask_wall_dist_pct": 0.375,
-        "ask_wall_usd": 10842364.183576,
-        "wall_ratio": 0.553868,
+        "ask_wall_usd": 4294009.692258,
+        "wall_ratio": 2.383266,
         "liq_long_dist_pct": -6.498631,
         "liq_short_dist_pct": 0.148303,
         "news_count": 12,
-        "news_sentiment": -0.217869,
+        "news_sentiment": -0.217868,
         "news_high_impact": 5,
         "news_coin_specific": 5,
         "event_in_window": 0,
         "hours_to_event": 58.0,
-        "funding_rate": -9.8e-05,
+        "funding_rate": -9.9e-05,
         "oi_usd": 2525336156.4191,
         "oi_change_24h": 0.116287,
         "long_short_ratio": 2.14
@@ -851,14 +851,14 @@
       "data_notes": [],
       "price": 0.8083,
       "run_time_utc": "2026-12-07T09:00:00+00:00",
-      "prob_up": 0.4152,
+      "prob_up": 0.4502,
       "call": "DOWN",
-      "prob_call": 0.5848,
-      "strength": "moderate",
+      "prob_call": 0.5498,
+      "strength": "weak",
       "reasons": [
+        "MVRV at 0.56 (undervalued, below cost basis): supports DOWN",
         "Last 24 hours +8.9%: supports DOWN",
-        "Correlation with BTC 0.83: supports DOWN",
-        "Fear & Greed at 8 (extreme fear): supports DOWN"
+        "Last 30 days -31.2%: supports DOWN"
       ],
       "resistance": {
         "low": 0.8334,
@@ -964,14 +964,14 @@
         "High-impact news: U.K.'s third-largest lender, Lloyds Bank, joins the FCA\u2019s crypto asset register"
       ],
       "live": {
-        "book_bid_usd_2pct": 9743426.467788,
-        "book_ask_usd_2pct": 5626634.173708,
-        "book_imbalance_2pct": 0.267845,
+        "book_bid_usd_2pct": 10406490.37074,
+        "book_ask_usd_2pct": 5099430.716391,
+        "book_imbalance_2pct": 0.34226,
         "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 1343828.034908,
+        "bid_wall_usd": 1903651.980449,
         "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 1480501.333107,
-        "wall_ratio": 0.907684,
+        "ask_wall_usd": 774171.458241,
+        "wall_ratio": 2.458954,
         "liq_long_dist_pct": -6.7617,
         "liq_short_dist_pct": 0.001967,
         "news_count": 8,
@@ -981,7 +981,7 @@
         "xrp_legal_etf_flag": 1,
         "event_in_window": 0,
         "hours_to_event": 58.0,
-        "funding_rate": -6.6e-05,
+        "funding_rate": -7.7e-05,
         "oi_usd": 82034380.7506,
         "oi_change_24h": 0.186987,
         "long_short_ratio": 2.61
