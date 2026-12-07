@@ -81,7 +81,7 @@
   .lc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:16px; }
   .lc-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
   .seg { display:flex; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:2px; }
-  .seg button { background:none; border:0; color:var(--mute); font:600 13px/1 inherit; padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .seg button { background:none; border:0; color:var(--mute); font:600 12.5px/1 inherit; padding:7px 8px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .seg button.on { background:var(--accent); color:#0b1220; }
   .lc-price { font-size:20px; font-weight:800; } .lc-sub { color:var(--mute); font-size:12px; }
   .lc-info { font-size:12px; color:var(--mute); min-height:16px; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
@@ -583,8 +583,8 @@ $("searchForm").onsubmit = e => {
 };
 
 // ---------- live candlestick charts (one per coin card; Coinbase public data, no key)
-const LC = { long: {}, daily: {}, hourly: {}, loaded: {}, tf: { BTC: "H", XRP: "H" }, hover: {} };
-const TF_SHOW = { H: 168, D: 120, W: 104, M: 60 };
+const LC = { long: {}, daily: {}, hourly: {}, q15: {}, loaded: {}, tf: { BTC: "H", XRP: "H" }, hover: {} };
+const TF_SHOW = { Q: 96, H: 168, D: 120, W: 104, M: 60 };
 const DAY = 864e5;
 
 function liveBlock(coin) {
@@ -592,7 +592,7 @@ function liveBlock(coin) {
   return `<div class="lc-in">
     <div class="lc-top">
       <div><div class="lc-price" id="lcPrice-${coin}">—</div><div class="lc-sub" id="lcSub-${coin}"><span class="live-dot"></span>Live · Coinbase</div></div>
-      <div class="seg" data-coin="${coin}">${["H", "D", "W", "M"].map(v => `<button data-v="${v}" class="${v === tf ? "on" : ""}">${{ H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" }[v]}</button>`).join("")}</div>
+      <div class="seg" data-coin="${coin}">${["Q", "H", "D", "W", "M"].map(v => `<button data-v="${v}" class="${v === tf ? "on" : ""}">${{ Q: "Hours", H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" }[v]}</button>`).join("")}</div>
     </div>
     <div class="trendRow" id="trend-${coin}"></div>
     <div class="tline" id="tline-${coin}"></div>
@@ -619,6 +619,13 @@ async function fetchDaily(coin) {
   return [...rows.values()].sort((a, b) => a.t - b.t);
 }
 
+async function fetchQuarter(coin) {   // 15-minute candles, last ~75 hours
+  const end = Date.now(), start = end - 299 * 9e5;
+  const url = `https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/candles?granularity=900&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`;
+  const r = await fetch(url); if (!r.ok) return [];
+  return (await r.json()).map(([t, l, h, o, c, v]) => ({ t: t * 1000, o, h, l, c, v })).sort((a, b) => a.t - b.t);
+}
+
 async function fetchHourly(coin) {
   const end = Date.now(), start = end - 170 * 36e5;
   const url = `https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/candles?granularity=3600&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`;
@@ -627,6 +634,7 @@ async function fetchHourly(coin) {
 }
 
 function periodStart(t, tf) {
+  if (tf === "Q") return Math.floor(t / 9e5) * 9e5;
   if (tf === "H") return Math.floor(t / 36e5) * 36e5;
   const d = new Date(t);
   if (tf === "W") { const wd = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd); }
@@ -635,7 +643,7 @@ function periodStart(t, tf) {
 }
 
 function aggregate(daily, tf) {
-  if (tf === "D" || tf === "H") return daily.map(x => ({ ...x }));
+  if (tf === "D" || tf === "H" || tf === "Q") return daily.map(x => ({ ...x }));
   const out = [];
   for (const x of daily) {
     const k = periodStart(x.t, tf), cur = out[out.length - 1];
@@ -646,15 +654,16 @@ function aggregate(daily, tf) {
 }
 
 const sma = (arr, n) => arr.map((_, i) => i + 1 < n ? null : arr.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n);
-const fmtDate = (t, tf) => tf === "H" ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", timeZone: "Asia/Manila" }) : new Date(t).toLocaleDateString("en-US", tf === "M" ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: tf === "W" ? "2-digit" : undefined, timeZone: "UTC" });
+const fmtDate = (t, tf) => tf === "Q" ? new Date(t).toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" }) : tf === "H" ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", timeZone: "Asia/Manila" }) : new Date(t).toLocaleDateString("en-US", tf === "M" ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: tf === "W" ? "2-digit" : undefined, timeZone: "UTC" });
 
 
 // ---------- trend per timeframe (7 Days = hourly, Daily, Weekly, Monthly)
-const TF_NAME = { H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" };
+const TF_NAME = { Q: "Hours", H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" };
 const TF_UNIT = { H: "hour", D: "day", W: "week", M: "month" };
 const ema = (arr, n) => { const k = 2 / (n + 1); let e = arr[0]; return arr.map((v, i) => i ? (e = v * k + e * (1 - k)) : e); };
 
 function periodCloses(coin, tf) {
+  if (tf === "Q") return (LC.q15[coin] || []).map(x => x.c);
   if (tf === "H") return (LC.hourly[coin] || []).map(x => x.c);
   const merged = new Map((LC.long[coin] || []).map(([d0, c]) => [Date.parse(d0 + "T00:00:00Z"), c]));
   (LC.daily[coin] || []).forEach(x => merged.set(x.t, x.c));
@@ -669,17 +678,20 @@ function trendOf(closes, tf) {
   const c = closes[n], slope = e20[n] - e20[Math.max(0, n - 5)], back = closes[Math.max(0, n - 10)], chg = c / back - 1;
   const score = Math.sign(c - e20[n]) + Math.sign(e20[n] - e50[n]) + Math.sign(slope) + Math.sign(chg);
   const dir = score >= 2 ? "UP" : score <= -2 ? "DOWN" : "SIDEWAYS", u = TF_UNIT[tf];
+  if (tf === "Q") return { dir, score, why: [   // 15-minute candles: 20 ≈ 5 hours, 50 ≈ 12½ hours, 10 bars = 2½ hours
+    `price ${c >= e20[n] ? "above" : "below"} the 5-hour average`, `5-hour ${e20[n] >= e50[n] ? "above" : "below"} 12-hour average`,
+    `5-hour average ${slope >= 0 ? "rising" : "falling"}`, `${chg >= 0 ? "+" : ""}${(chg * 100).toFixed(1)}% over 2½ hours`] };
   const why = [`price ${c >= e20[n] ? "above" : "below"} the 20-${u} average`, `20-${u} ${e20[n] >= e50[n] ? "above" : "below"} 50-${u}`,
     `20-${u} average ${slope >= 0 ? "rising" : "falling"}`, `${chg >= 0 ? "+" : ""}${(chg * 100).toFixed(1)}% over 10 ${u}s`];
   return { dir, score, why };
 }
 
 function trends(coin) {
-  const key = [(LC.hourly[coin] || []).length, (LC.hourly[coin] || []).slice(-1)[0]?.c, (LC.daily[coin] || []).length,
+  const key = [(LC.q15[coin] || []).slice(-1)[0]?.c, (LC.q15[coin] || []).length, (LC.hourly[coin] || []).length, (LC.hourly[coin] || []).slice(-1)[0]?.c, (LC.daily[coin] || []).length,
     (LC.daily[coin] || []).slice(-1)[0]?.c, (LC.long[coin] || []).length].join("|");
   LC.trendCache = LC.trendCache || {};
   if (LC.trendCache[coin] && LC.trendCache[coin].key === key) return LC.trendCache[coin].t;
-  const t = {}; ["H", "D", "W", "M"].forEach(tf => t[tf] = trendOf(periodCloses(coin, tf), tf));
+  const t = {}; ["Q", "H", "D", "W", "M"].forEach(tf => t[tf] = trendOf(periodCloses(coin, tf), tf));
   LC.trendCache[coin] = { key, t };
   return t;
 }
@@ -687,7 +699,7 @@ function trends(coin) {
 function drawTrend(coin, tf) {
   const box = $("trend-" + coin); if (!box) return;
   const t = trends(coin), arrow = { UP: "↑", DOWN: "↓", SIDEWAYS: "→" }, cls = { UP: "up", DOWN: "down", SIDEWAYS: "side" };
-  box.innerHTML = '<span class="tline" style="margin:0 2px 0 0;align-self:center">Trend</span>' + ["H", "D", "W", "M"].map(k => {
+  box.innerHTML = '<span class="tline" style="margin:0 2px 0 0;align-self:center">Trend</span>' + ["Q", "H", "D", "W", "M"].map(k => {
     const x = t[k];
     return `<button class="tchip ${x ? cls[x.dir] : ""} ${k === tf ? "sel" : ""}" data-coin="${coin}" data-v="${k}">${TF_NAME[k]} ${x ? arrow[x.dir] : "—"}</button>`;
   }).join("");
@@ -697,7 +709,7 @@ function drawTrend(coin, tf) {
   const ag = $("agree-" + coin), d = coinData(coin), h = t.H;
   if (ag && d.call && h) {
     const same = h.dir === "SIDEWAYS" ? null : (h.dir === d.call);
-    const big = ["D", "W", "M"].map(k => t[k] ? `${TF_NAME[k]} ${arrow[t[k].dir]}` : "").filter(Boolean).join(" · ");
+    const big = ["Q", "D", "W", "M"].map(k => t[k] ? `${TF_NAME[k]} ${arrow[t[k].dir]}` : "").filter(Boolean).join(" · ");
     ag.innerHTML = same === null
       ? `12-hour model: <b class="${d.call === "UP" ? "ok" : "bad"}">${d.call}</b> · 7-day trend: <b>sideways</b> — no clear trend to confirm the call. <span class="lc-sub">(${big})</span>`
       : same ? `12-hour model: <b class="${d.call === "UP" ? "ok" : "bad"}">${d.call}</b> · 7-day trend: <b class="${h.dir === "UP" ? "ok" : "bad"}">${h.dir}</b> — <b>they agree</b>. <span class="lc-sub">(${big})</span>`
@@ -708,14 +720,14 @@ function drawTrend(coin, tf) {
 function drawLive(coin) {
   if (!coin) { Object.keys(PRODUCTS).forEach(drawLive); return; }
   const svg = $("lcSvg-" + coin); if (!svg) return;
-  const tf = LC.tf[coin] || "H", daily = tf === "H" ? LC.hourly[coin] : LC.daily[coin];
+  const tf = LC.tf[coin] || "H", daily = tf === "Q" ? LC.q15[coin] : tf === "H" ? LC.hourly[coin] : LC.daily[coin];
   if (!daily || !daily.length) { svg.setAttribute("viewBox", "0 0 360 60"); svg.innerHTML = `<text x="8" y="34" font-size="13" fill="#8a93a3">${LC.loaded[coin] === false ? "Live data unavailable right now (Coinbase did not respond)." : "Loading live candles…"}</text>`; return; }
   const all = aggregate(daily, tf);
   const closes = all.map(x => x.c);
   const dma = coinData(coin).moving_averages || {};
   // 7 Days view: daily 50/100 MAs as flat lines (as before); other views: MAs of that timeframe
   let m50, m100;
-  if (tf === "H") { m50 = closes.map(() => dma.ma50 ?? null); m100 = closes.map(() => dma.ma100 ?? null); }
+  if (tf === "H" || tf === "Q") { m50 = closes.map(() => dma.ma50 ?? null); m100 = closes.map(() => dma.ma100 ?? null); }
   else {
     // merge long free history (older days) with Coinbase closes (recent days) so 50/100-week and -month MAs exist
     const merged = new Map((LC.long[coin] || []).map(([d0, c]) => [Date.parse(d0 + "T00:00:00Z"), c]));
@@ -744,7 +756,7 @@ function drawLive(coin) {
   const ticks = [];
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v);
     g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#232833"/>`; ticks.push([y, money(v)]); }
-  const every = tf === "H" ? 48 : Math.ceil(n / 4);
+  const every = tf === "H" ? 48 : tf === "Q" ? 24 : Math.ceil(n / 4);
   bars.forEach((b, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${X(i)}" y="${H - 4}" font-size="10" fill="#6b7383" text-anchor="middle">${fmtDate(b.t, tf)}</text>`; });
   const labels = [], offChart = [];
   const lab = (v, text, col) => (v >= lo && v <= hi) ? labels.push({ y: Y(v) + 3, text, col })
@@ -760,9 +772,9 @@ function drawLive(coin) {
     g += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1"/>
       <rect x="${x - cw / 2}" y="${Y(Math.max(b.o, b.c))}" width="${cw}" height="${Math.max(1, Math.abs(Y(b.o) - Y(b.c)))}" fill="${col}"/>`; });
   const line = (arr, col) => { const pts = arr.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");
-    if (pts) g += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.4"${tf === "H" ? ' stroke-dasharray="4 3"' : ""}/>`; };
+    if (pts) g += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.4"${tf === "H" || tf === "Q" ? ' stroke-dasharray="4 3"' : ""}/>`; };
   line(s50, "#c084fc"); line(s100, "#f472b6");
-  if (tf === "H") [[dma.ma50, "MA50"], [dma.ma100, "MA100"]].forEach(([v, nm], k) => { if (v != null) lab(v, `${nm} ${money(v)}`, k ? "#f472b6" : "#c084fc"); });
+  if (tf === "H" || tf === "Q") [[dma.ma50, "MA50"], [dma.ma100, "MA100"]].forEach(([v, nm], k) => { if (v != null) lab(v, `${nm} ${money(v)}`, k ? "#f472b6" : "#c084fc"); });
   g += `<line x1="${L}" x2="${W - R}" y1="${Y(last)}" y2="${Y(last)}" stroke="#e9ecf1" stroke-dasharray="2 3" stroke-width=".8"/>
     <rect x="${W - R + 2}" y="${Y(last) - 8}" width="${R - 4}" height="16" rx="3" fill="#e9ecf1"/><text x="${W - R + 6}" y="${Y(last) + 4}" font-size="10.5" font-weight="700" fill="#0f1115">${money(last)}</text>`;
   // keep level labels clear of the price tag and of each other; drop axis ticks they would cover
@@ -780,12 +792,12 @@ function drawLive(coin) {
   svg.innerHTML = g;
   const lastI = bars.length - 1, maChip = (v, nm, col) => v == null ? `<span class="chip">${nm} —</span>` :
     `<span class="chip" style="border-color:${col};color:${col}">${nm} ${money(v)} · price ${last >= v ? "+" : ""}${((last / v - 1) * 100).toFixed(1)}%${v > hi ? " ↑" : v < lo ? " ↓" : ""}</span>`;
-  const unit = { H: "day", D: "day", W: "week", M: "month" }[tf];
+  const unit = { Q: "day", H: "day", D: "day", W: "week", M: "month" }[tf];
   $("lcMa-" + coin).innerHTML = maChip(s50[lastI], `50-${unit} MA`, "#c084fc") + maChip(s100[lastI], `100-${unit} MA`, "#f472b6");
   const offOther = offChart.filter(x => !/MA(50|100)/.test(x));
   $("lcOff-" + coin).innerHTML = offOther.length ? "Outside this view: " + offOther.join(" · ") : "";
   const prev = all.length > 1 ? all[all.length - 2].c : last, ch = last / prev - 1;
-  const tfWord = { H: "this hour", D: "today", W: "this week", M: "this month" }[tf];
+  const tfWord = { Q: "last 15 min", H: "this hour", D: "today", W: "this week", M: "this month" }[tf];
   $("lcPrice-" + coin).innerHTML = `${money(last)} <span class="${ch >= 0 ? "ok" : "bad"}" style="font-size:14px">${ch >= 0 ? "+" : ""}${(ch * 100).toFixed(2)}% ${tfWord}</span>`;
   const hb = hv != null && hv < n ? hv : n - 1, b = bars[hb];
   const m = arr => arr[hb] != null ? money(arr[hb]) : "—";
@@ -798,7 +810,7 @@ function drawLive(coin) {
 }
 
 async function loadLive(coin) {
-  try { const [hr, rows] = await Promise.all([fetchHourly(coin), fetchDaily(coin)]); LC.hourly[coin] = hr; LC.daily[coin] = rows; LC.loaded[coin] = rows.length > 0 || hr.length > 0; }
+  try { const [q, hr, rows] = await Promise.all([fetchQuarter(coin), fetchHourly(coin), fetchDaily(coin)]); LC.q15[coin] = q; LC.hourly[coin] = hr; LC.daily[coin] = rows; LC.loaded[coin] = rows.length > 0 || hr.length > 0; }
   catch { LC.loaded[coin] = false; }
   drawLive(coin);
 }
@@ -807,11 +819,11 @@ async function liveTick() {
   for (const coin of Object.keys(PRODUCTS)) {
     const px = await livePrice(coin); if (px == null) continue;
     setTopPrice(coin, px);
-    for (const [series, tfk] of [[LC.daily[coin], "D"], [LC.hourly[coin], "H"]]) {
+    for (const [series, tfk] of [[LC.daily[coin], "D"], [LC.hourly[coin], "H"], [LC.q15[coin], "Q"]]) {
       if (!series || !series.length) continue;
       const now = periodStart(Date.now(), tfk), lastBar = series[series.length - 1];
       if (lastBar.t === now) { lastBar.c = px; lastBar.h = Math.max(lastBar.h, px); lastBar.l = Math.min(lastBar.l, px); }
-      else if (now > lastBar.t) { series.push({ t: now, o: lastBar.c, h: Math.max(lastBar.c, px), l: Math.min(lastBar.c, px), c: px, v: 0 }); if (tfk === "H") series.shift(); }
+      else if (now > lastBar.t) { series.push({ t: now, o: lastBar.c, h: Math.max(lastBar.c, px), l: Math.min(lastBar.c, px), c: px, v: 0 }); if (tfk !== "D") series.shift(); }
     }
     const sub = $("lcSub-" + coin);
     if (sub) sub.innerHTML = `<span class="live-dot"></span>Live · Coinbase · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}`;
