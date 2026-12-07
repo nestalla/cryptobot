@@ -14,6 +14,10 @@ on:
         description: "Any Coinbase coin symbol (e.g. SOL) for an on-demand analysis from the page's search box. Leave empty for BTC/XRP."
         required: false
         default: ""
+      refresh_all:
+        description: "true = refresh BTC/XRP and the searched coin (if any) in one run"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -53,9 +57,17 @@ jobs:
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           RUN_KIND: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.kind || 'manual' }}
           COIN: ${{ inputs.coin }}
+          REFRESH_ALL: ${{ inputs.refresh_all }}
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: |
-          if [ -n "$COIN" ]; then python -m cryptobot.adhoc; else python -m cryptobot.run_forecast; fi
+          if [ "$REFRESH_ALL" = "true" ]; then
+            python -m cryptobot.run_forecast
+            if [ -n "$COIN" ]; then python -m cryptobot.adhoc; fi
+          elif [ -n "$COIN" ]; then
+            python -m cryptobot.adhoc
+          else
+            python -m cryptobot.run_forecast
+          fi
 
       - name: Save results
         run: |

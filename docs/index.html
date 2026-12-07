@@ -33,6 +33,8 @@
   .stick { position:relative; margin:-16px -16px 8px; padding:12px 16px 10px; background:var(--card);
            border-bottom:1px solid var(--line); border-radius:14px 14px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .stick .coin { font-size:18px; }
+  .refreshRow { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:-2px 0 4px; }
+  .refreshRow .note { margin:0; }
   /* floating price bar: pinned to the top of the screen while you scroll inside a coin's card */
   #floatBar { position:fixed; left:0; right:0; top:0; z-index:50; display:none; background:rgba(15,17,21,.94);
               -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
@@ -122,7 +124,7 @@
       <div class="sub" id="when">Loading…</div>
     </div>
     <div class="actions">
-      <button class="btn" id="runBtn">Run now</button>
+      <button class="btn" id="runBtn">↻ Refresh all</button>
       <button class="btn ghost" id="setBtn" aria-label="Settings">⚙</button>
     </div>
   </header>
@@ -182,7 +184,7 @@ const PRODUCTS = { BTC: "BTC-USD", XRP: "XRP-USD" };
 const BASE = new Set(Object.keys(PRODUCTS));
 const OWNER = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : "nestalla";
 const REPO = location.pathname.split("/").filter(Boolean)[0] || "cryptobot";
-let FC = null, HIST = [], TAB = "BTC", ADHOC = null;
+let FC = null, HIST = [], TAB = "BTC", ADHOC = null, REFRESHING = false;
 
 // ---------- token storage (this browser only)
 const store = {
@@ -271,6 +273,8 @@ function card(coin, d) {
   return `<div class="card" data-coin="${coin}">
     <div class="stick"><span class="coin">${coin} <span class="${d.call === "UP" ? "ok" : "bad"}" style="font-size:13px">${d.call}</span></span>
       <span class="lp"><b id="top-live-${coin}">${money(d.price)}</b><small id="top-move-${coin}">at forecast ${money(d.price)}</small></span></div>
+    <div class="refreshRow"><span class="note">Forecast made ${esc((ADHOC && ADHOC.sym === coin && ADHOC.result ? ADHOC.result.run_time_manila : FC && FC.run_time_manila) || "")} from the price then</span>
+      <button class="btn ghost sm cardRefresh" data-coin="${coin}" ${REFRESHING ? "disabled" : ""}>${REFRESHING ? "Updating…" : "↻ Refresh all"}</button></div>
     <div class="call ${d.call}">${d.call} <span class="prob">${pct(d.prob_call)} · ${d.strength}</span></div>
     <div class="meter"><i style="left:${(d.prob_up * 100).toFixed(1)}%"></i></div>
     <div class="livebox">
@@ -436,12 +440,30 @@ async function dispatchRun(inputs, label, isReady, btn) {
   }
 }
 
-function runNow() {
-  return dispatchRun({ kind: "manual" }, "a fresh BTC/XRP forecast", async started => {
-    const { fc, hist } = await loadData();
-    if (fc && Date.parse(fc.generated_utc) >= started - 60000) { FC = fc; HIST = hist; render(); return true; }
-    return false;
-  }, $("runBtn"));
+function setRefreshing(on) {
+  REFRESHING = on;
+  document.querySelectorAll(".cardRefresh").forEach(b => { b.disabled = on; b.textContent = on ? "Updating…" : "↻ Refresh all"; });
+}
+
+async function runNow() {   // refresh every coin on the screen: BTC, XRP and the searched coin
+  if (REFRESHING) return;
+  const sym = ADHOC && !ADHOC.running ? ADHOC.sym : "";
+  const label = "a fresh forecast for " + ["BTC", "XRP", sym].filter(Boolean).join(", ");
+  if (store.get()) { setRefreshing(true); if (sym) { ADHOC.running = true; renderAdhoc(); } }
+  try {
+    return await dispatchRun({ kind: "manual", coin: sym, refresh_all: "true" }, label, async started => {
+      const { fc, hist } = await loadData();
+      if (!fc || Date.parse(fc.generated_utc) < started - 60000) return false;
+      let res = null;
+      if (sym) { res = await fetchAdhoc(sym); if (!res || Date.parse(res.generated_utc) < started - 60000) return false; }
+      FC = fc; HIST = hist; setRefreshing(false); render();
+      if (sym && ADHOC && ADHOC.sym === sym) { ADHOC.running = false; setAdhocResult(sym, res); }
+      return true;
+    }, $("runBtn"));
+  } finally {
+    setRefreshing(false);
+    if (sym && ADHOC && ADHOC.sym === sym && ADHOC.running) { ADHOC.running = false; renderAdhoc(); }
+  }
 }
 
 // ---------- search any coin (on demand; not tracked, not emailed)
@@ -477,7 +499,7 @@ function renderAdhoc() {
   const fresh = result && !result.error && result.data;
   const head = `<div class="adhoc-head">
       <div class="t">Search result · <b>${esc(sym)}</b>${fresh ? ` · made ${esc(result.run_time_manila)} (${ago(result.generated_utc)}) · for ${esc(result.target_time_manila)}` : ""}</div>
-      <div class="btns"><button class="btn ghost sm" id="adhocRefresh" ${running ? "disabled" : ""}>Refresh</button><button class="btn ghost sm" id="adhocRemove" aria-label="Remove ${esc(sym)}">✕ Remove</button></div>
+      <div class="btns">${fresh ? "" : `<button class="btn ghost sm" id="adhocRefresh" ${running ? "disabled" : ""}>↻ Refresh</button>`}<button class="btn ghost sm" id="adhocRemove" aria-label="Remove ${esc(sym)}">✕ Remove</button></div>
     </div>`;
   let body;
   if (fresh) body = card(sym, result.data);
@@ -490,7 +512,8 @@ function renderAdhoc() {
     </div>`;
   box.innerHTML = head + `<div class="cards">${body}</div>`;
   $("adhocRemove").onclick = removeAdhoc;
-  $("adhocRefresh").onclick = () => runAdhoc(sym);
+  if ($("adhocRefresh")) $("adhocRefresh").onclick = () => runAdhoc(sym);
+  document.querySelectorAll(`.cardRefresh[data-coin="${sym}"]`).forEach(x => { x.disabled = !!running; x.textContent = running ? "Updating…" : "↻ Refresh all"; });
   drawLive(sym); tickLive();
 }
 
@@ -719,6 +742,13 @@ async function liveTick() {
 }
 
 document.addEventListener("click", e => {
+  const rb = e.target.closest(".cardRefresh");
+  if (rb) {
+    const coin = rb.dataset.coin;
+    if (!store.get()) { window.scrollTo({ top: 0, behavior: "smooth" }); }
+    runNow();
+    return;
+  }
   const seg = e.target.closest(".seg[data-coin]"), v = e.target.dataset.v;
   if (!seg || !v) return;
   const coin = seg.dataset.coin; LC.tf[coin] = v; LC.hover[coin] = null;
