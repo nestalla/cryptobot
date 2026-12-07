@@ -33,8 +33,16 @@
   .stick { position:relative; margin:-16px -16px 8px; padding:12px 16px 10px; background:var(--card);
            border-bottom:1px solid var(--line); border-radius:14px 14px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .stick .coin { font-size:18px; }
+  .trendRow { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
+  .tchip { font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--mute); cursor:pointer; background:none; font-family:inherit; }
+  .tchip.up { color:#86efac; border-color:rgba(34,197,94,.45); } .tchip.down { color:#fca5a5; border-color:rgba(239,68,68,.45); } .tchip.side { color:#cbd5e1; }
+  .tchip.sel { box-shadow:0 0 0 1.5px var(--accent) inset; font-weight:700; }
+  .tline { font-size:12px; color:var(--mute); margin:2px 0 6px; } .tline b { color:var(--ink); }
+  .agree { font-size:13px; margin:4px 0 6px; padding:7px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--line); }
+  .stale { font-size:13px; margin:4px 0 8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.45); color:#fcd38a; display:none; }
   .refreshRow { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:-2px 0 4px; }
   .refreshRow .note { margin:0; }
+  .cardRefresh { white-space:nowrap; flex-shrink:0; }
   /* floating price bar: pinned to the top of the screen while you scroll inside a coin's card */
   #floatBar { position:fixed; left:0; right:0; top:0; z-index:50; display:none; background:rgba(15,17,21,.94);
               -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
@@ -277,6 +285,8 @@ function card(coin, d) {
       <button class="btn ghost sm cardRefresh" data-coin="${coin}" ${REFRESHING ? "disabled" : ""}>${REFRESHING ? "Updating…" : "↻ Refresh all"}</button></div>
     <div class="call ${d.call}">${d.call} <span class="prob">${pct(d.prob_call)} · ${d.strength}</span></div>
     <div class="meter"><i style="left:${(d.prob_up * 100).toFixed(1)}%"></i></div>
+    <div class="stale" id="stale-${coin}"></div>
+    <div class="agree" id="agree-${coin}">Checking the trend…</div>
     <div class="livebox">
       <div><div class="k">Live</div><div class="v" id="live-${coin}">…</div></div>
       <div><div class="k">Since call</div><div class="v" id="move-${coin}">…</div></div>
@@ -361,6 +371,14 @@ function setTopPrice(coin, px) {
   if (mv && d.price) {
     const ch = px / d.price - 1, win = (ch > 0) === (d.call === "UP");
     mv.innerHTML = `<span class="${win ? "ok" : "bad"}">${ch >= 0 ? "+" : ""}${(ch * 100).toFixed(2)}% ${win ? "✓" : "✗"}</span> since call`;
+  }
+  const st = $("stale-" + coin);
+  if (st && d.call) {
+    const r1 = (d.resistances || [])[0], s1 = (d.supports || [])[0];
+    let msg = "";
+    if (r1 && px > r1.high * 1.001) msg = `⚠ Price broke <b>above resistance ${money(r1.mid)}</b> after this forecast was made. The forecast may be out of date — tap ↻ Refresh all.`;
+    else if (s1 && px < s1.low * 0.999) msg = `⚠ Price broke <b>below support ${money(s1.mid)}</b> after this forecast was made. The forecast may be out of date — tap ↻ Refresh all.`;
+    st.innerHTML = msg; st.style.display = msg ? "block" : "none";
   }
   updateFloat();
 }
@@ -576,6 +594,8 @@ function liveBlock(coin) {
       <div><div class="lc-price" id="lcPrice-${coin}">—</div><div class="lc-sub" id="lcSub-${coin}"><span class="live-dot"></span>Live · Coinbase</div></div>
       <div class="seg" data-coin="${coin}">${["H", "D", "W", "M"].map(v => `<button data-v="${v}" class="${v === tf ? "on" : ""}">${{ H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" }[v]}</button>`).join("")}</div>
     </div>
+    <div class="trendRow" id="trend-${coin}"></div>
+    <div class="tline" id="tline-${coin}"></div>
     <div class="ind" id="lcMa-${coin}"></div>
     <div class="lc-info" id="lcInfo-${coin}">Touch or hover a candle for details</div>
     <svg class="lcSvg" id="lcSvg-${coin}" role="img" aria-label="${coin} live candlestick chart"></svg>
@@ -627,6 +647,63 @@ function aggregate(daily, tf) {
 
 const sma = (arr, n) => arr.map((_, i) => i + 1 < n ? null : arr.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n);
 const fmtDate = (t, tf) => tf === "H" ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", timeZone: "Asia/Manila" }) : new Date(t).toLocaleDateString("en-US", tf === "M" ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: tf === "W" ? "2-digit" : undefined, timeZone: "UTC" });
+
+
+// ---------- trend per timeframe (7 Days = hourly, Daily, Weekly, Monthly)
+const TF_NAME = { H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" };
+const TF_UNIT = { H: "hour", D: "day", W: "week", M: "month" };
+const ema = (arr, n) => { const k = 2 / (n + 1); let e = arr[0]; return arr.map((v, i) => i ? (e = v * k + e * (1 - k)) : e); };
+
+function periodCloses(coin, tf) {
+  if (tf === "H") return (LC.hourly[coin] || []).map(x => x.c);
+  const merged = new Map((LC.long[coin] || []).map(([d0, c]) => [Date.parse(d0 + "T00:00:00Z"), c]));
+  (LC.daily[coin] || []).forEach(x => merged.set(x.t, x.c));
+  const per = new Map();
+  [...merged.entries()].sort((a, b) => a[0] - b[0]).forEach(([t, c]) => per.set(periodStart(t, tf), c));
+  return [...per.values()];
+}
+
+function trendOf(closes, tf) {
+  if (closes.length < 25) return null;
+  const e20 = ema(closes, 20), e50 = ema(closes, Math.min(50, closes.length)), n = closes.length - 1;
+  const c = closes[n], slope = e20[n] - e20[Math.max(0, n - 5)], back = closes[Math.max(0, n - 10)], chg = c / back - 1;
+  const score = Math.sign(c - e20[n]) + Math.sign(e20[n] - e50[n]) + Math.sign(slope) + Math.sign(chg);
+  const dir = score >= 2 ? "UP" : score <= -2 ? "DOWN" : "SIDEWAYS", u = TF_UNIT[tf];
+  const why = [`price ${c >= e20[n] ? "above" : "below"} the 20-${u} average`, `20-${u} ${e20[n] >= e50[n] ? "above" : "below"} 50-${u}`,
+    `20-${u} average ${slope >= 0 ? "rising" : "falling"}`, `${chg >= 0 ? "+" : ""}${(chg * 100).toFixed(1)}% over 10 ${u}s`];
+  return { dir, score, why };
+}
+
+function trends(coin) {
+  const key = [(LC.hourly[coin] || []).length, (LC.hourly[coin] || []).slice(-1)[0]?.c, (LC.daily[coin] || []).length,
+    (LC.daily[coin] || []).slice(-1)[0]?.c, (LC.long[coin] || []).length].join("|");
+  LC.trendCache = LC.trendCache || {};
+  if (LC.trendCache[coin] && LC.trendCache[coin].key === key) return LC.trendCache[coin].t;
+  const t = {}; ["H", "D", "W", "M"].forEach(tf => t[tf] = trendOf(periodCloses(coin, tf), tf));
+  LC.trendCache[coin] = { key, t };
+  return t;
+}
+
+function drawTrend(coin, tf) {
+  const box = $("trend-" + coin); if (!box) return;
+  const t = trends(coin), arrow = { UP: "↑", DOWN: "↓", SIDEWAYS: "→" }, cls = { UP: "up", DOWN: "down", SIDEWAYS: "side" };
+  box.innerHTML = '<span class="tline" style="margin:0 2px 0 0;align-self:center">Trend</span>' + ["H", "D", "W", "M"].map(k => {
+    const x = t[k];
+    return `<button class="tchip ${x ? cls[x.dir] : ""} ${k === tf ? "sel" : ""}" data-coin="${coin}" data-v="${k}">${TF_NAME[k]} ${x ? arrow[x.dir] : "—"}</button>`;
+  }).join("");
+  const sel = t[tf];
+  $("tline-" + coin).innerHTML = sel ? `<b>${TF_NAME[tf]} trend: ${sel.dir}</b> — ${sel.why.join(" · ")}` : `${TF_NAME[tf]} trend: not enough history yet`;
+  // model (12 h) vs the short-term trend
+  const ag = $("agree-" + coin), d = coinData(coin), h = t.H;
+  if (ag && d.call && h) {
+    const same = h.dir === "SIDEWAYS" ? null : (h.dir === d.call);
+    const big = ["D", "W", "M"].map(k => t[k] ? `${TF_NAME[k]} ${arrow[t[k].dir]}` : "").filter(Boolean).join(" · ");
+    ag.innerHTML = same === null
+      ? `12-hour model: <b class="${d.call === "UP" ? "ok" : "bad"}">${d.call}</b> · 7-day trend: <b>sideways</b> — no clear trend to confirm the call. <span class="lc-sub">(${big})</span>`
+      : same ? `12-hour model: <b class="${d.call === "UP" ? "ok" : "bad"}">${d.call}</b> · 7-day trend: <b class="${h.dir === "UP" ? "ok" : "bad"}">${h.dir}</b> — <b>they agree</b>. <span class="lc-sub">(${big})</span>`
+      : `12-hour model: <b class="${d.call === "UP" ? "ok" : "bad"}">${d.call}</b> · 7-day trend: <b class="${h.dir === "UP" ? "ok" : "bad"}">${h.dir}</b> — <b style="color:#fcd38a">they disagree</b>, treat the call as weak. <span class="lc-sub">(${big})</span>`;
+  } else if (ag) ag.textContent = d.call ? "Loading the trend…" : "";
+}
 
 function drawLive(coin) {
   if (!coin) { Object.keys(PRODUCTS).forEach(drawLive); return; }
@@ -713,6 +790,7 @@ function drawLive(coin) {
   const hb = hv != null && hv < n ? hv : n - 1, b = bars[hb];
   const m = arr => arr[hb] != null ? money(arr[hb]) : "—";
   $("lcInfo-" + coin).innerHTML = `<b>${fmtDate(b.t, tf)}</b> · O <b>${money(b.o)}</b> H <b>${money(b.h)}</b> L <b>${money(b.l)}</b> C <b>${money(b.c)}</b> · Vol <b>${usd(b.v * b.c)}</b> · MA50 <b>${m(s50)}</b> MA100 <b>${m(s100)}</b>`;
+  drawTrend(coin, tf);
   const hit = svg.querySelector(".lcHit");
   const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width; LC.hover[coin] = Math.max(0, Math.min(n - 1, Math.floor((x - L) / step))); drawLive(coin); };
   hit.onpointermove = move; hit.onpointerdown = move;
@@ -749,7 +827,9 @@ document.addEventListener("click", e => {
     runNow();
     return;
   }
-  const seg = e.target.closest(".seg[data-coin]"), v = e.target.dataset.v;
+  const chip = e.target.closest(".tchip[data-coin]");
+  const seg = chip ? document.querySelector(`.seg[data-coin="${chip.dataset.coin}"]`) : e.target.closest(".seg[data-coin]");
+  const v = chip ? chip.dataset.v : e.target.dataset.v;
   if (!seg || !v) return;
   const coin = seg.dataset.coin; LC.tf[coin] = v; LC.hover[coin] = null;
   seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
