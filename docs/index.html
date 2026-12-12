@@ -237,13 +237,18 @@ function maBox(ma, price) {
     ${ma.trend ? `<div class="note">${esc(ma.trend)}</div>` : ""}`;
 }
 
-function rsTable(res, sup, price, label, priceLabel) {
+function tfButtons(coin, tf) {
+  return `<div class="seg" data-coin="${coin}" style="margin:2px 0 8px;width:max-content;max-width:100%">${["Q", "H", "D", "W", "M"].map(v =>
+    `<button data-v="${v}" class="${v === tf ? "on" : ""}">${{ Q: "Hours", H: "7 Days", D: "Daily", W: "Weekly", M: "Monthly" }[v]}</button>`).join("")}</div>`;
+}
+
+function rsTable(res, sup, price, label, priceLabel, coin, tf) {
   const row = (z, name) => `<tr><td class="blue"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
       <td><small>${esc(z.sources.join(", "))}</small></td></tr>`;
   const rows = [...res.map((z, i) => row(z, "R" + (i + 1))).reverse(),
     `<tr><td><b>${priceLabel}</b></td><td><b>${money(price)}</b></td><td></td><td></td></tr>`,
     ...sup.map((z, i) => row(z, "S" + (i + 1)))];
-  return `<h3>Resistance and support · ${esc(label)}</h3><table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${rows.join("")}</table>`;
+  return `<h3>Resistance and support · ${esc(label)}</h3>${coin ? tfButtons(coin, tf) : ""}<table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${rows.join("")}</table>`;
 }
 
 function levelsBox(d, coin) {
@@ -806,7 +811,7 @@ function drawLive(coin) {
   const VL = viewLevels(coin, tf, all, last, m50[m50.length - 1], m100[m100.length - 1]);
   const R1 = VL.res[0], S1 = VL.sup[0], lq = d.liquidity || {};
   const lvBox = $("levels-" + coin);
-  if (lvBox && (VL.res.length || VL.sup.length)) lvBox.innerHTML = rsTable(VL.res, VL.sup, last, `${TF_NAME[tf]} levels`, "Now");
+  if (lvBox) lvBox.innerHTML = rsTable(VL.res, VL.sup, last, `${TF_NAME[tf]} levels`, "Now", coin, tf);
   [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && z.mid > lo * 0.97 && z.mid < hi * 1.03) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
   const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
   const X = i => L + step * (i + 0.5), Y = v => T + (hi - v) / (hi - lo) * (PB - T);
@@ -902,7 +907,7 @@ document.addEventListener("click", e => {
   const v = chip ? chip.dataset.v : e.target.dataset.v;
   if (!seg || !v) return;
   const coin = seg.dataset.coin; LC.tf[coin] = v; LC.hover[coin] = null;
-  seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(`.seg[data-coin="${coin}"] button`).forEach(b => b.classList.toggle("on", b.dataset.v === v));
   drawLive(coin);
 });
 window.addEventListener("resize", () => drawLive());
