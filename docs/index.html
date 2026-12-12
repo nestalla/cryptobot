@@ -237,20 +237,23 @@ function maBox(ma, price) {
     ${ma.trend ? `<div class="note">${esc(ma.trend)}</div>` : ""}`;
 }
 
-function levelsBox(d) {
+function rsTable(res, sup, price, label, priceLabel) {
+  const row = (z, name) => `<tr><td class="blue"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
+      <td><small>${esc(z.sources.join(", "))}</small></td></tr>`;
+  const rows = [...res.map((z, i) => row(z, "R" + (i + 1))).reverse(),
+    `<tr><td><b>${priceLabel}</b></td><td><b>${money(price)}</b></td><td></td><td></td></tr>`,
+    ...sup.map((z, i) => row(z, "S" + (i + 1)))];
+  return `<h3>Resistance and support · ${esc(label)}</h3><table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${rows.join("")}</table>`;
+}
+
+function levelsBox(d, coin) {
   const res = d.resistances || (d.resistance ? [d.resistance] : []);
   const sup = d.supports || (d.support ? [d.support] : []);
-  const row = (z, name, cls) => `<tr><td class="${cls}"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
-      <td><small>${esc(z.sources.join(", "))}</small></td></tr>`;
-  const rows = [...res.map((z, i) => [z, "R" + (i + 1), "blue"]).reverse(), ...sup.map((z, i) => [z, "S" + (i + 1), "blue"])];
-  if (!rows.length) return "";
-  const nowRow = `<tr><td><b>At call</b></td><td><b>${money(d.price)}</b></td><td></td><td></td></tr>`;
-  const html = rows.map(([z, n, c]) => row(z, n, c));
-  html.splice(res.length, 0, nowRow);
+  const rs = res.length || sup.length ? rsTable(res, sup, d.price, "forecast levels", "At call") : "";
   const lq = d.liquidity || {};
   const lrow = (z, name) => z ? `<tr><td class="liq"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td><td><small>${esc(z.sources.join(", "))}</small></td></tr>` : "";
   const liq = lrow(lq.upper, "Liq ↑") + lrow(lq.lower, "Liq ↓");
-  return `<h3>Resistance and support</h3><table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${html.join("")}</table>
+  return `<div id="levels-${coin}">${rs}</div>
     ${liq ? `<h3>Liquidity</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${liq}</table>` : ""}`;
 }
 
@@ -296,7 +299,7 @@ function card(coin, d) {
     ${liveBlock(coin)}
     ${volBox(d.volume)}
     <h3>Why</h3><ol class="why">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
-    ${levelsBox(d)}
+    ${levelsBox(d, coin)}
     ${maBox(d.moving_averages, d.price)}
     ${(d.risks||[]).length ? "<h3>Risk</h3>" + d.risks.map(r => `<div class="risk">${esc(r)}</div>`).join("") : ""}
     ${(d.data_notes||[]).length ? `<div class="note">${esc(d.data_notes.join(" · "))}</div>` : ""}
@@ -718,6 +721,58 @@ function drawTrend(coin, tf) {
   } else if (ag) ag.textContent = d.call ? "Loading the trend…" : "";
 }
 
+
+// ---------- resistance / support from the selected chart view
+const LV_CFG = {   // window (bars), swing strength, cluster band, max distance, round-number step multiple
+  Q: { win: 288, k: 4, band: 0.003, min: 0.002, max: 0.05, step: 1 },
+  H: { win: 600, k: 5, band: 0.005, min: 0.004, max: 0.12, step: 1 },
+  D: { win: 120, k: 3, band: 0.01, min: 0.008, max: 0.25, step: 1 },
+  W: { win: 104, k: 2, band: 0.02, min: 0.015, max: 0.5, step: 2 },
+  M: { win: 999, k: 2, band: 0.03, min: 0.025, max: 0.6, step: 4 },
+};
+const VIEW_UNIT = { Q: "15-min", H: "hourly", D: "daily", W: "weekly", M: "monthly" };
+
+function zoneList(price, levels, above, n, band, maxDist, minDist = 0) {
+  // levels closer than minDist are "at the price" for this timeframe and are skipped
+  let side = levels.filter(([p]) => (above ? p > price : p < price) && Math.abs(p / price - 1) <= maxDist && Math.abs(p / price - 1) >= minDist)
+    .sort((a, b) => Math.abs(a[0] - price) - Math.abs(b[0] - price));
+  const out = [];
+  while (side.length && out.length < n) {
+    const anchor = side[0][0], cl = side.filter(([p]) => Math.abs(p / anchor - 1) <= band);
+    side = side.filter(x => !cl.includes(x));
+    const ps = cl.map(x => x[0]), mid = ps.reduce((a, b) => a + b, 0) / ps.length;
+    const sources = [...new Set(cl.map(x => x[1]))].sort();
+    out.push({ low: Math.min(...ps), high: Math.max(...ps), mid, dist_pct: (mid / price - 1) * 100, strength: sources.length, sources });
+  }
+  return out;
+}
+
+function viewLevels(coin, tf, all, price, ma50, ma100) {
+  const cfg = LV_CFG[tf], bars = all.slice(-cfg.win), k = cfg.k, levels = [], u = VIEW_UNIT[tf];
+  // swing highs / lows (a high or low that is the extreme of k candles on each side)
+  for (let i = k; i < bars.length - k; i++) {
+    let hi = true, lo = true;
+    for (let j = i - k; j <= i + k; j++) { if (bars[j].h > bars[i].h) hi = false; if (bars[j].l < bars[i].l) lo = false; }
+    if (hi) levels.push([bars[i].h, `${u} swing high`]);
+    if (lo) levels.push([bars[i].l, `${u} swing low`]);
+  }
+  // high-volume price zones over the window
+  const tp = bars.map(b => (b.h + b.l + b.c) / 3), lo = Math.min(...tp), hi = Math.max(...tp);
+  if (hi > lo) {
+    const B = 50, hist = new Array(B).fill(0);
+    bars.forEach((b, i) => { hist[Math.min(B - 1, Math.floor((tp[i] - lo) / (hi - lo) * B))] += b.v * b.c; });
+    const mean = hist.reduce((a, b) => a + b, 0) / B;
+    hist.forEach((v, i) => { if (v > 1.5 * mean) levels.push([lo + (i + 0.5) * (hi - lo) / B, "high-volume zone"]); });
+  }
+  // round numbers
+  const step = 5 * Math.pow(10, Math.floor(Math.log10(price)) - 1) * cfg.step, base = Math.floor(price / step) * step;
+  for (let i = -3; i <= 4; i++) levels.push([base + i * step, "round number"]);
+  // this view's moving averages
+  if (ma50 != null) levels.push([ma50, `MA50 (${u})`]);
+  if (ma100 != null) levels.push([ma100, `MA100 (${u})`]);
+  return { res: zoneList(price, levels, true, 2, cfg.band, cfg.max, cfg.min), sup: zoneList(price, levels, false, 2, cfg.band, cfg.max, cfg.min) };
+}
+
 function drawLive(coin) {
   if (!coin) { Object.keys(PRODUCTS).forEach(drawLive); return; }
   const svg = $("lcSvg-" + coin); if (!svg) return;
@@ -747,8 +802,11 @@ function drawLive(coin) {
   let lo = Math.min(...bars.map(b => b.l)), hi = Math.max(...bars.map(b => b.h));
   [...s50, ...s100].forEach(v => { if (v != null && v > lo * 0.85 && v < hi * 1.15) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   const d = coinData(coin);
-  const R1 = (d.resistances || [])[0], S1 = (d.supports || [])[0], lq = d.liquidity || {};
   const last = bars[bars.length - 1].c;
+  const VL = viewLevels(coin, tf, all, last, m50[m50.length - 1], m100[m100.length - 1]);
+  const R1 = VL.res[0], S1 = VL.sup[0], lq = d.liquidity || {};
+  const lvBox = $("levels-" + coin);
+  if (lvBox && (VL.res.length || VL.sup.length)) lvBox.innerHTML = rsTable(VL.res, VL.sup, last, `${TF_NAME[tf]} levels`, "Now");
   [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && z.mid > lo * 0.97 && z.mid < hi * 1.03) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
   const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
   const X = i => L + step * (i + 0.5), Y = v => T + (hi - v) / (hi - lo) * (PB - T);
