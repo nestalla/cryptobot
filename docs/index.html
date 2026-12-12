@@ -94,6 +94,8 @@
   @keyframes pulse { 50% { opacity:.25; } }
   table.vol { font-size:13px; margin-bottom:6px; } table.vol td, table.vol th { padding:5px 4px; white-space:normal; vertical-align:top; }
   td.blue { color:#3b82f6; }
+  .badge { display:inline-block; font-size:10.5px; letter-spacing:.6px; padding:2px 7px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+  .badge.live { color:#86efac; border:1px solid rgba(34,197,94,.5); } .badge.old { color:#cbd5e1; border:1px solid var(--line); background:rgba(255,255,255,.04); }
   .stars { color:#facc15; font-size:11px; letter-spacing:1px; } td.liq { color:#facc15; }
   table.vol small { color:var(--mute); font-size:11px; }
   svg.chart { width:100%; height:auto; display:block; margin:4px 0 2px; }
@@ -868,14 +870,14 @@ function liqTable(coin, L, viewName) {
   let ls = "";
   if (r && r > 0) {
     const longs = r / (1 + r) * 100, shorts = 100 - longs;
-    ls = `<h3>Longs vs shorts</h3>
+    ls = `<h3>Longs vs shorts ${live ? '<span class="badge live"><span class="live-dot"></span>LIVE</span>' : '<span class="badge old">AT FORECAST</span>'}</h3>
       <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0">
         <div style="width:${longs.toFixed(1)}%;background:#22c55e"></div><div style="width:${shorts.toFixed(1)}%;background:#ef4444"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:14px"><span class="ok"><b>Longs ${longs.toFixed(0)}%</b></span><span class="bad"><b>Shorts ${shorts.toFixed(0)}%</b></span></div>
       <div class="note">Share of trader accounts holding long vs short futures positions (${live ? `${live.source}, live · updated ${new Date(live.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "OKX/Bybit, at the forecast — no exchange answered live"}).
         ${longs >= 70 ? "Very crowded long: a drop can trigger long liquidations." : shorts >= 60 ? "Crowded short: a rise can trigger a short squeeze." : "Fairly balanced."}</div>`;
   }
-  return (rows ? `<h3>Liquidity · ${src}</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${rows}</table>` : "") + ls;
+  return (rows ? `<h3>Liquidity ${L.live ? '<span class="badge live"><span class="live-dot"></span>LIVE</span>' : '<span class="badge old">AT FORECAST</span>'} · ${src}</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${rows}</table>` : "") + ls;
 }
 
 function drawLive(coin) {
