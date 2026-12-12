@@ -93,7 +93,8 @@
   .live-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--up); margin-right:5px; animation:pulse 1.6s infinite; }
   @keyframes pulse { 50% { opacity:.25; } }
   table.vol { font-size:13px; margin-bottom:6px; } table.vol td, table.vol th { padding:5px 4px; white-space:normal; vertical-align:top; }
-  td.blue { color:#3b82f6; } td.liq { color:#facc15; }
+  td.blue { color:#3b82f6; }
+  .stars { color:#facc15; font-size:11px; letter-spacing:1px; } td.liq { color:#facc15; }
   table.vol small { color:var(--mute); font-size:11px; }
   svg.chart { width:100%; height:auto; display:block; margin:4px 0 2px; }
   h3 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute); margin:12px 0 6px; font-weight:600; }
@@ -243,12 +244,13 @@ function tfButtons(coin, tf) {
 }
 
 function rsTable(res, sup, price, label, priceLabel, coin, tf) {
-  const row = (z, name) => `<tr><td class="blue"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
-      <td><small>${esc(z.sources.join(", "))}</small></td></tr>`;
+  const row = (z, name) => `<tr><td class="blue"><b>${name}</b></td><td>${zone(z)}${z.stars ? `<br><span class="stars" title="strength">${"★".repeat(z.stars)}<span style="opacity:.25">${"★".repeat(3 - z.stars)}</span></span>` : ""}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
+      <td><small>${esc(z.sources.join(", "))}${z.touches >= 2 ? ` · tested ${z.touches}×` : ""}</small></td></tr>`;
   const rows = [...res.map((z, i) => row(z, "R" + (i + 1))).reverse(),
     `<tr><td><b>${priceLabel}</b></td><td><b>${money(price)}</b></td><td></td><td></td></tr>`,
     ...sup.map((z, i) => row(z, "S" + (i + 1)))];
-  return `<h3>Resistance and support · ${esc(label)}</h3>${coin ? tfButtons(coin, tf) : ""}<table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${rows.join("")}</table>`;
+  return `<h3>Resistance and support · ${esc(label)}</h3>${coin ? tfButtons(coin, tf) : ""}<table class="vol"><tr><th></th><th>Zone</th><th>Away</th><th>Why</th></tr>${rows.join("")}</table>
+    ${coin ? `<div class="note">Strength: <span class="stars">★★★</span> several kinds of level line up or price turned there more than once · <span class="stars">★</span><span class="stars" style="opacity:.25">★★</span> a single round number</div>` : ""}`;
 }
 
 function levelsBox(d, coin) {
@@ -732,7 +734,7 @@ const LV_CFG = {   // window (bars), swing strength, cluster band, max distance,
   Q: { win: 288, k: 4, band: 0.003, min: 0.002, max: 0.05, step: 1 },
   H: { win: 600, k: 5, band: 0.005, min: 0.004, max: 0.12, step: 1 },
   D: { win: 120, k: 3, band: 0.01, min: 0.008, max: 0.25, step: 1 },
-  W: { win: 104, k: 2, band: 0.02, min: 0.015, max: 0.5, step: 2 },
+  W: { win: 260, k: 2, band: 0.02, min: 0.015, max: 0.5, step: 2 },
   M: { win: 999, k: 2, band: 0.03, min: 0.025, max: 0.6, step: 4 },
 };
 const VIEW_UNIT = { Q: "15-min", H: "hourly", D: "daily", W: "weekly", M: "monthly" };
@@ -747,13 +749,26 @@ function zoneList(price, levels, above, n, band, maxDist, minDist = 0) {
     side = side.filter(x => !cl.includes(x));
     const ps = cl.map(x => x[0]), mid = ps.reduce((a, b) => a + b, 0) / ps.length;
     const sources = [...new Set(cl.map(x => x[1]))].sort();
-    out.push({ low: Math.min(...ps), high: Math.max(...ps), mid, dist_pct: (mid / price - 1) * 100, strength: sources.length, sources });
+    // strength: how many different kinds of level line up, plus one if price turned here more than once
+    const kinds = new Set(cl.map(x => /swing/.test(x[1]) ? "swing" : /volume/.test(x[1]) ? "volume" : /MA/.test(x[1]) ? "ma" : "round"));
+    const touches = cl.filter(x => /swing/.test(x[1])).length;
+    const stars = kinds.size === 1 && kinds.has("round") ? 1 : Math.min(3, kinds.size + (touches >= 2 ? 1 : 0));
+    out.push({ low: Math.min(...ps), high: Math.max(...ps), mid, dist_pct: (mid / price - 1) * 100, strength: sources.length, stars, touches, sources });
   }
   return out;
 }
 
+function fullHistoryBars(coin, tf) {
+  const days = new Map((LC.long[coin] || []).map(([d0, c]) => [Date.parse(d0 + "T00:00:00Z"), { o: c, h: c, l: c, c, v: 0 }]));
+  (LC.daily[coin] || []).forEach(x => days.set(x.t, { o: x.o, h: x.h, l: x.l, c: x.c, v: x.v }));
+  const daily = [...days.entries()].sort((a, b) => a[0] - b[0]).map(([t, x]) => ({ t, ...x }));
+  return aggregate(daily, tf);
+}
+
 function viewLevels(coin, tf, all, price, ma50, ma100) {
-  const cfg = LV_CFG[tf], bars = all.slice(-cfg.win), k = cfg.k, levels = [], u = VIEW_UNIT[tf];
+  const cfg = LV_CFG[tf], k = cfg.k, levels = [], u = VIEW_UNIT[tf];
+  const src = (tf === "W" || tf === "M") && (LC.long[coin] || []).length ? fullHistoryBars(coin, tf) : all;
+  const bars = src.slice(-cfg.win);
   // swing highs / lows (a high or low that is the extreme of k candles on each side)
   for (let i = k; i < bars.length - k; i++) {
     let hi = true, lo = true;
