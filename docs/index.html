@@ -806,12 +806,31 @@ async function fetchBook(coin) {
   } catch {}
 }
 
-async function fetchLongShort(coin) {   // OKX public data; falls back to the forecast run's value
-  try {
-    const r = await fetch(`https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=${coin}&period=5m`); if (!r.ok) return;
-    const j = await r.json(), row = (j.data || [])[0];
-    if (row) { LC.ls[coin] = { r: +row[1], t: Date.now(), live: true }; drawLive(coin); }
-  } catch {}
+async function fetchLongShort(coin) {   // live long/short account ratio: first exchange that answers wins
+  const tries = [
+    ["OKX", `https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=${coin}&period=5m`,
+      j => { const r = (j.data || [])[0]; return r ? +r[1] : null; }],
+    ["Bybit", `https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=${coin}USDT&period=5min&limit=1`,
+      j => { const r = ((j.result || {}).list || [])[0]; return r && +r.sellRatio ? +r.buyRatio / +r.sellRatio : null; }],
+    ["Gate.io", `https://api.gateio.ws/api/v4/futures/usdt/contract_stats?contract=${coin}_USDT&interval=5m&limit=1`,
+      j => { const r = Array.isArray(j) ? j[j.length - 1] : null; return r && r.lsr_account ? +r.lsr_account : null; }],
+    ["Bitget", `https://api.bitget.com/api/v2/mix/market/account-long-short?symbol=${coin}USDT&productType=USDT-FUTURES&period=5m`,
+      j => { const r = (j.data || []).slice(-1)[0]; return r && +r.shortAccountRatio ? +r.longAccountRatio / +r.shortAccountRatio : null; }],
+  ];
+  const order = LC.lsSource && LC.lsSource[coin] ? [...tries].sort((a, b) => (b[0] === LC.lsSource[coin]) - (a[0] === LC.lsSource[coin])) : tries;
+  for (const [name, url, parse] of order) {
+    try {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+      if (!r.ok) continue;
+      const ratio = parse(await r.json());
+      if (ratio && isFinite(ratio) && ratio > 0) {
+        LC.ls[coin] = { r: ratio, t: Date.now(), live: true, source: name };
+        (LC.lsSource = LC.lsSource || {})[coin] = name;
+        drawLive(coin); return;
+      }
+    } catch {}
+  }
 }
 
 function liveLiquidity(coin, tf, price) {
@@ -853,7 +872,7 @@ function liqTable(coin, L, viewName) {
       <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0">
         <div style="width:${longs.toFixed(1)}%;background:#22c55e"></div><div style="width:${shorts.toFixed(1)}%;background:#ef4444"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:14px"><span class="ok"><b>Longs ${longs.toFixed(0)}%</b></span><span class="bad"><b>Shorts ${shorts.toFixed(0)}%</b></span></div>
-      <div class="note">Share of trader accounts holding long vs short futures positions (${live ? "OKX, live" : "OKX/Bybit, at the forecast"}).
+      <div class="note">Share of trader accounts holding long vs short futures positions (${live ? `${live.source}, live · updated ${new Date(live.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "OKX/Bybit, at the forecast — no exchange answered live"}).
         ${longs >= 70 ? "Very crowded long: a drop can trigger long liquidations." : shorts >= 60 ? "Crowded short: a rise can trigger a short squeeze." : "Fairly balanced."}</div>`;
   }
   return (rows ? `<h3>Liquidity · ${src}</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${rows}</table>` : "") + ls;
