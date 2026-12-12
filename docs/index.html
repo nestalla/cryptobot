@@ -40,6 +40,13 @@
   .tline { font-size:12px; color:var(--mute); margin:2px 0 6px; } .tline b { color:var(--ink); }
   .agree { font-size:13px; margin:4px 0 6px; padding:7px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--line); }
   .stale { font-size:13px; margin:4px 0 8px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.45); color:#fcd38a; display:none; }
+  .overall { margin:-2px 0 10px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); }
+  .overall .ov-top { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; }
+  .overall .ov-dir { font-size:20px; font-weight:800; } .overall .ov-pct { font-size:16px; font-weight:700; }
+  .overall .ov-lbl { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.6px; }
+  .overall .ov-why { font-size:12.5px; color:var(--mute); margin-top:4px; }
+  .overall.up { border-color:rgba(34,197,94,.45); } .overall.down { border-color:rgba(239,68,68,.45); }
+  #fbOverall { font-size:12px; color:var(--mute); margin-top:2px; }
   .refreshRow { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:-2px 0 4px; }
   .refreshRow .note { margin:0; }
   .cardRefresh { white-space:nowrap; flex-shrink:0; }
@@ -127,7 +134,7 @@
 </style>
 </head>
 <body>
-<div id="floatBar" aria-live="polite"><div class="in"><span class="coin" id="fbCoin"></span><span class="lp"><b id="fbPrice"></b><small id="fbMove"></small></span></div></div>
+<div id="floatBar" aria-live="polite"><div class="in"><span><span class="coin" id="fbCoin"></span><div id="fbOverall"></div></span><span class="lp"><b id="fbPrice"></b><small id="fbMove"></small></span></div></div>
 <main>
   <header>
     <div>
@@ -291,6 +298,7 @@ function card(coin, d) {
   return `<div class="card" data-coin="${coin}">
     <div class="stick"><span class="coin">${coin} <span class="${d.call === "UP" ? "ok" : "bad"}" style="font-size:13px">${d.call}</span></span>
       <span class="lp"><b id="top-live-${coin}">${money(d.price)}</b><small id="top-move-${coin}">at forecast ${money(d.price)}</small></span></div>
+    <div class="overall" id="overall-${coin}"><span class="ov-lbl">Overall · loading the charts…</span></div>
     <div class="refreshRow"><span class="note">Forecast made ${esc((ADHOC && ADHOC.sym === coin && ADHOC.result ? ADHOC.result.run_time_manila : FC && FC.run_time_manila) || "")} from the price then</span>
       <button class="btn ghost sm cardRefresh" data-coin="${coin}" ${REFRESHING ? "disabled" : ""}>${REFRESHING ? "Updating…" : "↻ Refresh all"}</button></div>
     <div class="call ${d.call}">${d.call} <span class="prob">${pct(d.prob_call)} · ${d.strength}</span></div>
@@ -370,6 +378,8 @@ function updateFloat() {
   $("fbCoin").innerHTML = head.querySelector(".coin").innerHTML;
   $("fbPrice").textContent = ($("top-live-" + coin) || {}).textContent || "";
   $("fbMove").innerHTML = ($("top-move-" + coin) || {}).innerHTML || "live";
+  const ov = $("overall-" + coin);
+  $("fbOverall").innerHTML = ov && ov.dataset.short ? ov.dataset.short : "";
   bar.classList.add("on");
 }
 window.addEventListener("scroll", () => { if (!FLOAT_RAF) FLOAT_RAF = requestAnimationFrame(updateFloat); }, { passive: true });
@@ -880,6 +890,50 @@ function liqTable(coin, L, viewName) {
   return (rows ? `<h3>Liquidity ${L.live ? '<span class="badge live"><span class="live-dot"></span>LIVE</span>' : '<span class="badge old">AT FORECAST</span>'} · ${src}</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${rows}</table>` : "") + ls;
 }
 
+
+// ---------- overall verdict for the selected view (agreement of signals, not a tested probability)
+const NEXT_TF = { Q: "H", H: "D", D: "W", W: "M", M: null };
+const OV_W = {   // weight of each signal per view
+  Q: { model: .30, trend: .30, higher: .15, ma: .10, rsi: .10, crowd: .05 },
+  H: { model: .30, trend: .30, higher: .15, ma: .10, rsi: .10, crowd: .05 },
+  D: { model: .10, trend: .35, higher: .20, ma: .20, rsi: .05, crowd: .05, mvrv: .05 },
+  W: { trend: .40, higher: .20, ma: .25, mvrv: .15 },
+  M: { trend: .45, ma: .30, mvrv: .25 },
+};
+
+function updateOverall(coin, tf, price, ma50, ma100) {
+  const box = $("overall-" + coin); if (!box) return;
+  const d = coinData(coin), t = trends(coin), cur = t[tf], hi = NEXT_TF[tf] ? t[NEXT_TF[tf]] : null;
+  const u = { Q: "short-term", H: "hourly", D: "daily", W: "weekly", M: "monthly" }[tf];
+  const sig = {}, why = {};
+  if (d.prob_up != null) { sig.model = Math.max(-1, Math.min(1, (d.prob_up - 0.5) * 4)); why.model = `12-hour model ${d.call} ${pct(d.prob_call)}`; }
+  if (cur) { sig.trend = cur.score / 4; why.trend = `${TF_NAME[tf]} trend ${cur.dir.toLowerCase()}`; }
+  if (hi) { sig.higher = hi.score / 4; why.higher = `${TF_NAME[NEXT_TF[tf]]} trend ${hi.dir.toLowerCase()}`; }
+  if (ma50 != null && ma100 != null) {
+    sig.ma = (Math.sign(price - ma50) + Math.sign(price - ma100)) / 2;
+    why.ma = sig.ma > 0 ? `above its ${u} MA50 and MA100` : sig.ma < 0 ? `below its ${u} MA50 and MA100` : `between its ${u} MA50 and MA100`;
+  }
+  const rsi = tf === "Q" ? d.rsi_1h : d.rsi_4h;
+  if (rsi != null) { sig.rsi = rsi <= 30 ? 0.6 : rsi >= 70 ? -0.6 : 0; why.rsi = `RSI ${Math.round(rsi)} (${rsi <= 30 ? "oversold" : rsi >= 70 ? "overbought" : "neutral"})`; }
+  const r = LC.ls[coin] ? LC.ls[coin].r : (d.live || {}).long_short_ratio;
+  if (r) { const L = r / (1 + r) * 100; sig.crowd = L >= 70 ? -0.4 : L <= 40 ? 0.4 : 0; why.crowd = `longs ${Math.round(L)}%${L >= 70 ? " (crowded)" : L <= 40 ? " (shorts crowded)" : ""}`; }
+  if (d.mvrv != null) { sig.mvrv = d.mvrv < 1 ? 0.6 : d.mvrv > 3.5 ? -0.6 : 0; why.mvrv = `MVRV ${d.mvrv.toFixed(2)} (${d.mvrv < 1 ? "undervalued" : d.mvrv > 3.5 ? "overheated" : "fair"})`; }
+  const W = OV_W[tf]; let num = 0, den = 0; const parts = [];
+  for (const k in W) if (sig[k] != null) { num += W[k] * sig[k]; den += W[k]; parts.push([k, W[k] * sig[k]]); }
+  if (!den) { box.innerHTML = `<span class="ov-lbl">Overall · ${TF_NAME[tf]} view · waiting for data…</span>`; return; }
+  const score = num / den, dir = score > 0.05 ? "UP" : score < -0.05 ? "DOWN" : "SIDEWAYS";
+  const agree = 50 + 50 * Math.min(1, Math.abs(score)), strength = Math.abs(score) < 0.2 ? "weak" : Math.abs(score) < 0.5 ? "moderate" : "strong";
+  const top = parts.filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3)
+    .map(([k, v]) => `<span class="${v > 0 ? "ok" : "bad"}">${v > 0 ? "▲" : "▼"}</span> ${esc(why[k])}`);
+  const cls = dir === "UP" ? "ok" : dir === "DOWN" ? "bad" : "";
+  box.className = "overall " + (dir === "UP" ? "up" : dir === "DOWN" ? "down" : "");
+  box.innerHTML = `<div class="ov-top"><span class="ov-lbl">Overall · ${TF_NAME[tf]} view</span>
+      <span class="ov-dir ${cls}">${dir}</span><span class="ov-pct">${dir === "SIDEWAYS" ? "" : agree.toFixed(0) + "%"}</span><span class="ov-lbl">${strength}</span></div>
+    <div class="ov-why">${top.join(" · ") || "signals are mixed"}</div>
+    <div class="ov-why" style="font-size:11px;opacity:.8">How strongly the signals for this view agree, not a tested probability. Switch the chart view to see other timeframes.</div>`;
+  box.dataset.short = `Overall (${TF_NAME[tf]}): <b class="${cls}">${dir}${dir === "SIDEWAYS" ? "" : " " + agree.toFixed(0) + "%"}</b> · ${strength}`;
+}
+
 function drawLive(coin) {
   if (!coin) { Object.keys(PRODUCTS).forEach(drawLive); return; }
   const svg = $("lcSvg-" + coin); if (!svg) return;
@@ -970,6 +1024,8 @@ function drawLive(coin) {
   const m = arr => arr[hb] != null ? money(arr[hb]) : "—";
   $("lcInfo-" + coin).innerHTML = `<b>${fmtDate(b.t, tf)}</b> · O <b>${money(b.o)}</b> H <b>${money(b.h)}</b> L <b>${money(b.l)}</b> C <b>${money(b.c)}</b> · Vol <b>${usd(b.v * b.c)}</b> · MA50 <b>${m(s50)}</b> MA100 <b>${m(s100)}</b>`;
   drawTrend(coin, tf);
+  updateOverall(coin, tf, last, s50[s50.length - 1], s100[s100.length - 1]);
+  if (typeof updateFloat === "function") updateFloat();
   const hit = svg.querySelector(".lcHit");
   const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width; LC.hover[coin] = Math.max(0, Math.min(n - 1, Math.floor((x - L) / step))); drawLive(coin); };
   hit.onpointermove = move; hit.onpointerdown = move;
