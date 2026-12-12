@@ -175,6 +175,7 @@ def analyze_coin(coin, f, c, bundle, validated, heads, events, now, log_live=Tru
         "supports": sup_list,
         "moving_averages": mas,
         "liquidity": liquidity,
+        "liq_levels": [[round(float(lp), 8), lab] for lp, lab in llevels],   # estimated liquidation prices
         "risks": risks,
         "live": {k: _clean(v) for k, v in live_row.items() if k not in ("t", "coin")},
         "model_validated": validated,

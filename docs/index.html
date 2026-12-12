@@ -258,10 +258,8 @@ function levelsBox(d, coin) {
   const sup = d.supports || (d.support ? [d.support] : []);
   const rs = res.length || sup.length ? rsTable(res, sup, d.price, "forecast levels", "At call") : "";
   const lq = d.liquidity || {};
-  const lrow = (z, name) => z ? `<tr><td class="liq"><b>${name}</b></td><td>${zone(z)}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td><td><small>${esc(z.sources.join(", "))}</small></td></tr>` : "";
-  const liq = lrow(lq.upper, "Liq ↑") + lrow(lq.lower, "Liq ↓");
   return `<div id="levels-${coin}">${rs}</div>
-    ${liq ? `<h3>Liquidity</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${liq}</table>` : ""}`;
+    <div id="liq-${coin}">${liqTable(coin, { upper: lq.upper, lower: lq.lower, live: false, range: 5 }, "forecast")}</div>`;
 }
 
 // ---------- cards
@@ -793,6 +791,74 @@ function viewLevels(coin, tf, all, price, ma50, ma100) {
   return { res: zoneList(price, levels, true, 2, cfg.band, cfg.max, cfg.min), sup: zoneList(price, levels, false, 2, cfg.band, cfg.max, cfg.min) };
 }
 
+
+// ---------- liquidity: live order-book walls (search range follows the view) + estimated liquidations
+const LIQ_RANGE = { Q: 2, H: 5, D: 10, W: 20, M: 30 };   // ± % from the price
+LC.book = {}; LC.ls = {};
+
+async function fetchBook(coin) {
+  try {
+    const r = await fetch(`https://api.exchange.coinbase.com/products/${PRODUCTS[coin]}/book?level=2`); if (!r.ok) return;
+    const j = await r.json();
+    const conv = side => side.map(([p, sz]) => [+p, +p * +sz]);
+    LC.book[coin] = { bids: conv(j.bids || []), asks: conv(j.asks || []), t: Date.now() };
+    drawLive(coin);
+  } catch {}
+}
+
+async function fetchLongShort(coin) {   // OKX public data; falls back to the forecast run's value
+  try {
+    const r = await fetch(`https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=${coin}&period=5m`); if (!r.ok) return;
+    const j = await r.json(), row = (j.data || [])[0];
+    if (row) { LC.ls[coin] = { r: +row[1], t: Date.now(), live: true }; drawLive(coin); }
+  } catch {}
+}
+
+function liveLiquidity(coin, tf, price) {
+  const range = LIQ_RANGE[tf] || 5, d = coinData(coin), book = LC.book[coin], levels = [];
+  if (book) {
+    const w = range / 20;   // 40 buckets across ±range
+    const walls = (orders, sign, label) => {
+      const hist = new Map();
+      orders.forEach(([p, usd]) => { const pc = (p / price - 1) * 100; if (Math.sign(pc) === sign && Math.abs(pc) <= range) { const k = Math.floor(pc / w); hist.set(k, (hist.get(k) || 0) + usd); } });
+      const vals = [...hist.values()].sort((a, b) => a - b); if (!vals.length) return;
+      const med = vals[Math.floor(vals.length / 2)];
+      hist.forEach((usd, k) => { if (usd > 3 * med) levels.push([price * (1 + (k + 0.5) * w / 100), label, usd]); });
+    };
+    walls(book.bids, -1, "buy wall"); walls(book.asks, 1, "sell wall");
+  }
+  (d.liq_levels || []).forEach(([p, lab]) => { if (Math.abs(p / price - 1) * 100 <= range) levels.push([p, lab, 0]); });
+  if (!levels.length) { const lq = d.liquidity || {}; return { upper: lq.upper, lower: lq.lower, live: false, range }; }
+  const band = Math.max(0.003, range / 100 / 10);
+  const pick = above => {
+    const z = zoneList(price, levels, above, 1, band, range / 100, 0)[0]; if (!z) return null;
+    z.usd = levels.filter(([p]) => p >= z.low && p <= z.high).reduce((a, x) => a + x[2], 0);
+    z.far = Math.abs(z.dist_pct) > 5;
+    return z;
+  };
+  return { upper: pick(true), lower: pick(false), live: !!book, range, t: book && book.t };
+}
+
+function liqTable(coin, L, viewName) {
+  const lrow = (z, name) => z ? `<tr><td class="liq"><b>${name}</b></td><td>${zone(z)}${z.usd ? `<br><small>${usd(z.usd)} resting</small>` : ""}</td><td>${z.dist_pct >= 0 ? "+" : ""}${z.dist_pct.toFixed(1)}%</td>
+      <td><small>${esc(z.sources.join(", "))}${z.far ? " · far from price, may be pulled" : ""}</small></td></tr>` : "";
+  const rows = lrow(L.upper, "Liq ↑") + lrow(L.lower, "Liq ↓");
+  const src = L.live ? `live order book, ±${L.range}%${viewName !== "forecast" ? ` (${esc(viewName)})` : ""} · updated ${new Date(L.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}` : "from the forecast run";
+  // longs vs shorts (share of accounts on OKX/Bybit perpetual futures)
+  const d = coinData(coin), live = LC.ls[coin], r = live ? live.r : (d.live || {}).long_short_ratio;
+  let ls = "";
+  if (r && r > 0) {
+    const longs = r / (1 + r) * 100, shorts = 100 - longs;
+    ls = `<h3>Longs vs shorts</h3>
+      <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0">
+        <div style="width:${longs.toFixed(1)}%;background:#22c55e"></div><div style="width:${shorts.toFixed(1)}%;background:#ef4444"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span class="ok"><b>Longs ${longs.toFixed(0)}%</b></span><span class="bad"><b>Shorts ${shorts.toFixed(0)}%</b></span></div>
+      <div class="note">Share of trader accounts holding long vs short futures positions (${live ? "OKX, live" : "OKX/Bybit, at the forecast"}).
+        ${longs >= 70 ? "Very crowded long: a drop can trigger long liquidations." : shorts >= 60 ? "Crowded short: a rise can trigger a short squeeze." : "Fairly balanced."}</div>`;
+  }
+  return (rows ? `<h3>Liquidity · ${src}</h3><table class="vol"><tr><th></th><th>Band</th><th>Away</th><th>Why</th></tr>${rows}</table>` : "") + ls;
+}
+
 function drawLive(coin) {
   if (!coin) { Object.keys(PRODUCTS).forEach(drawLive); return; }
   const svg = $("lcSvg-" + coin); if (!svg) return;
@@ -824,7 +890,9 @@ function drawLive(coin) {
   const d = coinData(coin);
   const last = bars[bars.length - 1].c;
   const VL = viewLevels(coin, tf, all, last, m50[m50.length - 1], m100[m100.length - 1]);
-  const R1 = VL.res[0], S1 = VL.sup[0], lq = d.liquidity || {};
+  const R1 = VL.res[0], S1 = VL.sup[0];
+  const LQ = liveLiquidity(coin, tf, last), lq = { upper: LQ.upper, lower: LQ.lower };
+  const lqBox = $("liq-" + coin); if (lqBox) lqBox.innerHTML = liqTable(coin, LQ, TF_NAME[tf]);
   const lvBox = $("levels-" + coin);
   if (lvBox) lvBox.innerHTML = rsTable(VL.res, VL.sup, last, `${TF_NAME[tf]} levels`, "Now", coin, tf);
   [R1, S1, lq.upper, lq.lower].forEach(z => { if (z && z.mid > lo * 0.97 && z.mid < hi * 1.03) { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); } });
@@ -888,6 +956,7 @@ function drawLive(coin) {
 }
 
 async function loadLive(coin) {
+  fetchBook(coin); fetchLongShort(coin);
   try { const [q, hr, rows] = await Promise.all([fetchQuarter(coin), fetchHourly(coin), fetchDaily(coin)]); LC.q15[coin] = q; LC.hourly[coin] = hr; LC.daily[coin] = rows; LC.loaded[coin] = rows.length > 0 || hr.length > 0; }
   catch { LC.loaded[coin] = false; }
   drawLive(coin);
@@ -931,6 +1000,7 @@ loadCoinList();
 fetch("data/daily_history.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).then(j => { LC.long = { ...LC.long, ...(j || {}) }; drawLive(); }).catch(() => {});
 Object.keys(PRODUCTS).forEach(loadLive);
 setInterval(liveTick, 10000);
+setInterval(() => Object.keys(PRODUCTS).forEach(c => { fetchBook(c); fetchLongShort(c); }), 60000);
 setInterval(() => Object.keys(PRODUCTS).forEach(loadLive), 5 * 60 * 1000);
 
 // ---------- wire up
