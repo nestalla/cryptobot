@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-12T07:16:40+00:00",
+  "generated_utc": "2026-12-12T07:33:04+00:00",
   "kind": "manual",
   "coins": {
     "BTC": {
@@ -118,30 +118,140 @@
           ]
         }
       },
+      "liq_levels": [
+        [
+          42045.9625625,
+          "long liquidations"
+        ],
+        [
+          44849.02673333,
+          "long liquidations"
+        ],
+        [
+          45783.38145694,
+          "long liquidations"
+        ],
+        [
+          41862.5846875,
+          "long liquidations"
+        ],
+        [
+          44653.42366667,
+          "long liquidations"
+        ],
+        [
+          45583.70332639,
+          "long liquidations"
+        ],
+        [
+          42229.3404375,
+          "long liquidations"
+        ],
+        [
+          45044.6298,
+          "long liquidations"
+        ],
+        [
+          45983.0595875,
+          "long liquidations"
+        ],
+        [
+          45713.5200625,
+          "long liquidations"
+        ],
+        [
+          42779.4740625,
+          "long liquidations"
+        ],
+        [
+          45631.439,
+          "long liquidations"
+        ],
+        [
+          46582.09397917,
+          "long liquidations"
+        ],
+        [
+          51389.50979861,
+          "short liquidations"
+        ],
+        [
+          48586.44562778,
+          "short liquidations"
+        ],
+        [
+          47652.09090417,
+          "short liquidations"
+        ],
+        [
+          51165.38128472,
+          "short liquidations"
+        ],
+        [
+          48374.54230556,
+          "short liquidations"
+        ],
+        [
+          51613.6383125,
+          "short liquidations"
+        ],
+        [
+          48798.34895,
+          "short liquidations"
+        ],
+        [
+          47859.9191625,
+          "short liquidations"
+        ],
+        [
+          55872.08007639,
+          "short liquidations"
+        ],
+        [
+          52824.51207222,
+          "short liquidations"
+        ],
+        [
+          51808.65607083,
+          "short liquidations"
+        ],
+        [
+          52286.02385417,
+          "short liquidations"
+        ],
+        [
+          49434.05891667,
+          "short liquidations"
+        ],
+        [
+          48483.4039375,
+          "short liquidations"
+        ]
+      ],
       "risks": [
         "High-impact news: Fed\u2019s Waller says \u2018DeFi crypto bros\u2019 can\u2019t escape the need for trust"
       ],
       "live": {
-        "book_bid_usd_2pct": 33489656.484351,
-        "book_ask_usd_2pct": 22773018.831715,
-        "book_imbalance_2pct": 0.190475,
+        "book_bid_usd_2pct": 33614292.66959,
+        "book_ask_usd_2pct": 23524314.609674,
+        "book_imbalance_2pct": 0.176588,
         "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 9948014.215882,
+        "bid_wall_usd": 5049917.828538,
         "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 7673306.147155,
-        "wall_ratio": 1.296444,
+        "ask_wall_usd": 7596678.805434,
+        "wall_ratio": 0.664753,
         "liq_long_dist_pct": -2.050592,
         "liq_short_dist_pct": 0.199319,
-        "news_count": 9,
-        "news_sentiment": -0.033658,
+        "news_count": 8,
+        "news_sentiment": -0.038134,
         "news_high_impact": 1,
         "news_coin_specific": 1,
         "event_in_window": 0,
         "hours_to_event": null,
-        "funding_rate": -4e-06,
-        "oi_usd": 2267392675.6247,
-        "oi_change_24h": 0.049383,
-        "long_short_ratio": 2.32
+        "funding_rate": -9e-06,
+        "oi_usd": 2269421081.2407,
+        "oi_change_24h": 0.050322,
+        "long_short_ratio": 2.33
       },
       "model_validated": false,
       "volume": {
@@ -962,31 +1072,137 @@
           ]
         }
       },
+      "liq_levels": [
+        [
+          0.69164063,
+          "long liquidations"
+        ],
+        [
+          0.73775,
+          "long liquidations"
+        ],
+        [
+          0.75311979,
+          "long liquidations"
+        ],
+        [
+          0.70105562,
+          "long liquidations"
+        ],
+        [
+          0.74779267,
+          "long liquidations"
+        ],
+        [
+          0.76337168,
+          "long liquidations"
+        ],
+        [
+          0.71753187,
+          "long liquidations"
+        ],
+        [
+          0.76536733,
+          "long liquidations"
+        ],
+        [
+          0.73400813,
+          "long liquidations"
+        ],
+        [
+          0.72459313,
+          "long liquidations"
+        ],
+        [
+          0.77289933,
+          "long liquidations"
+        ],
+        [
+          0.84533854,
+          "short liquidations"
+        ],
+        [
+          0.79922917,
+          "short liquidations"
+        ],
+        [
+          0.78385937,
+          "short liquidations"
+        ],
+        [
+          0.85684576,
+          "short liquidations"
+        ],
+        [
+          0.81010872,
+          "short liquidations"
+        ],
+        [
+          0.79452971,
+          "short liquidations"
+        ],
+        [
+          0.8769834,
+          "short liquidations"
+        ],
+        [
+          0.82914794,
+          "short liquidations"
+        ],
+        [
+          0.81320279,
+          "short liquidations"
+        ],
+        [
+          0.89712104,
+          "short liquidations"
+        ],
+        [
+          0.84818717,
+          "short liquidations"
+        ],
+        [
+          0.83187588,
+          "short liquidations"
+        ],
+        [
+          0.88561382,
+          "short liquidations"
+        ],
+        [
+          0.83730761,
+          "short liquidations"
+        ],
+        [
+          0.82120554,
+          "short liquidations"
+        ]
+      ],
       "risks": [
         "High-impact news: Fed\u2019s Waller says \u2018DeFi crypto bros\u2019 can\u2019t escape the need for trust"
       ],
       "live": {
-        "book_bid_usd_2pct": 11233290.056385,
-        "book_ask_usd_2pct": 5390151.454811,
-        "book_imbalance_2pct": 0.3515,
+        "book_bid_usd_2pct": 11044273.224645,
+        "book_ask_usd_2pct": 5545112.575782,
+        "book_imbalance_2pct": 0.331487,
         "bid_wall_dist_pct": -0.125,
-        "bid_wall_usd": 1574052.96373,
+        "bid_wall_usd": 1294306.242749,
         "ask_wall_dist_pct": 0.125,
-        "ask_wall_usd": 666935.672126,
-        "wall_ratio": 2.360127,
+        "ask_wall_usd": 1685099.937018,
+        "wall_ratio": 0.768089,
         "liq_long_dist_pct": -0.808607,
         "liq_short_dist_pct": 0.597969,
-        "news_count": 8,
-        "news_sentiment": -0.011128,
+        "news_count": 7,
+        "news_sentiment": -0.013598,
         "news_high_impact": 1,
         "news_coin_specific": 0,
         "xrp_legal_etf_flag": 0,
         "event_in_window": 0,
         "hours_to_event": null,
         "funding_rate": -1.7e-05,
-        "oi_usd": 73310067.6487,
-        "oi_change_24h": 0.022151,
-        "long_short_ratio": 2.6
+        "oi_usd": 73659933.4552,
+        "oi_change_24h": 0.027029,
+        "long_short_ratio": 2.58
       },
       "model_validated": false,
       "volume": {
@@ -1785,17 +2001,6 @@
         "market"
       ],
       "time_manila": "3:59 AM"
-    },
-    {
-      "title": "AI agents went mainstream in 2026, but their use of crypto was mostly limited to micropayments. That might not change in 2027",
-      "source": "www.coindesk.com",
-      "link": "https://www.coindesk.com/business/2026/12/11/ai-agents-went-mainstream-in-2026-but-their-use-of-crypto-was-mostly-limited-to-micropayments-that-might-not-change-in-2027",
-      "impact": "low",
-      "sentiment": 0.01,
-      "coins": [
-        "market"
-      ],
-      "time_manila": "3:29 AM"
     }
   ],
   "run_time_manila": "Dec 12, 2026 3:00 PM",
